@@ -13,6 +13,7 @@ caps on.
 
 | PR / issue | What | On GB10 |
 |---|---|---|
+| [#70573](https://github.com/vllm-project/vllm/issues/70573#issuecomment-7259421428) | Qwen3-32B W4A16 device-side assert on 216K/122K docs | no repro on 0.33 dev: 200 in 197 s / 132 s. 98304 needs YaRN + `VLLM_ALLOW_LONG_MAX_MODEL_LEN=1` |
 | [#70273](https://github.com/vllm-project/vllm/issues/70273) | NVFP4 server hangs / IMAs with a 2nd busy process on the GPU | reproduced; async scheduling + piecewise CUDA graphs + contention. `--no-async-scheduling` 32/32 x2, async on 0/32. Script: `scripts/colocated_70273/` |
 | [#70567](https://github.com/vllm-project/vllm/pull/70567#issuecomment-7251074077) | fused SM120 MXFP4 MoE input quant + expert scatter | gate was exact sm_120; author widened it to SM12.x in 1164348 (I am co-author). GB10: 12/12 new tests, the replaced step 16.4 -> 4.1 us (2 tok), 66.8 -> 14.5 us (64 tok, V4-Pro shape) |
 | [#70465](https://github.com/vllm-project/vllm/pull/70465#issuecomment-7234769506) | Inkling 2 native MXFP8 prefill experts | gate was exact sm_120, so GB10 got nothing; with family(120): 37/37 tests, TTFT -3.1% (4096 tok), -4.7% (3325 tok). Gate widened in the PR. |
