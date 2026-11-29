@@ -13,6 +13,7 @@ caps on.
 
 | PR / issue | What | On GB10 |
 |---|---|---|
+| [#70567](https://github.com/vllm-project/vllm/pull/70567#issuecomment-7249872487) | fused SM120 MXFP4 MoE input quant + expert scatter | gate was exact sm_120; with family(120): 4/4 new tests, the replaced step 14.3 us -> 3.7 us (m=1) |
 | [#70465](https://github.com/vllm-project/vllm/pull/70465#issuecomment-7234769506) | Inkling 2 native MXFP8 prefill experts | gate was exact sm_120, so GB10 got nothing; with family(120): 37/37 tests, TTFT -3.1% (4096 tok), -4.7% (3325 tok). Gate widened in the PR. |
 | [#70466](https://github.com/vllm-project/vllm/pull/70466#issuecomment-7237432967) | Inkling 2 fused prefill controller | same exact-sm_120 gate; with family(120): 9/9 tests, TTFT -1.1 to -3.3% |
 | [#69976](https://github.com/vllm-project/vllm/pull/69976#issuecomment-7236149620) | Inkling 2 serving-shape warmup | first 8k prompt 11.1 s -> 2.8 s, start-up +115 s |
@@ -31,6 +32,7 @@ My merged vLLM PRs from this box: [#69021](https://github.com/vllm-project/vllm/
 - `scripts/go.sh`: run `run.sh` with a 5 s temperature log and a 90 C kill switch
 - `scripts/prefix_cache_drift.py`: send each prompt twice, compare logprobs with prefix caching on vs off
 - `scripts/ttft_probe.py`: one request, `max_tokens=1`, whole-request time
+- `scripts/moe_quant_scatter_bench.py`: old quant+permute vs fused `quantize_and_scatter` (#70567), CUDA graph replay
 
 ## How I compare
 
