@@ -1,0 +1,11 @@
+[Unit]
+Description=DGX Spark thermal caps (CPU/GPU clock limits, 11-27 experiment)
+After=nvidia-persistenced.service multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/dgx-thermal-caps.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

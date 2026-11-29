@@ -1,0 +1,39 @@
+# gb10-vllm-notes
+
+vLLM on GB10 (DGX Spark: sm_121, aarch64, CUDA 13, 128 GB unified memory).
+
+When an open vLLM PR touches SM12x code, I run it on this box and post the numbers on the PR.
+This repo keeps the scripts and the results in one place.
+
+Since 2026-11-27 the box runs with CPU and GPU clock caps (GPU locked to 2000 MHz) because of the
+DGX Spark hard power-off problem, see [thermal/](thermal/). Perf numbers after that date are with
+caps on.
+
+## Recent GB10 results
+
+| PR / issue | What | On GB10 |
+|---|---|---|
+| [#70465](https://github.com/vllm-project/vllm/pull/70465#issuecomment-7234769506) | Inkling 2 native MXFP8 prefill experts | gate was exact sm_120, so GB10 got nothing; with family(120): 37/37 tests, TTFT -3.1% (4096 tok), -4.7% (3325 tok). Gate widened in the PR. |
+| [#70466](https://github.com/vllm-project/vllm/pull/70466#issuecomment-7237432967) | Inkling 2 fused prefill controller | same exact-sm_120 gate; with family(120): 9/9 tests, TTFT -1.1 to -3.3% |
+| [#69976](https://github.com/vllm-project/vllm/pull/69976#issuecomment-7236149620) | Inkling 2 serving-shape warmup | first 8k prompt 11.1 s -> 2.8 s, start-up +115 s |
+| [#70043](https://github.com/vllm-project/vllm/issues/70043#issuecomment-7226651314) | Inkling 2 same-step prefix-hit race | run-to-run bitwise 0/50 -> 50/50 |
+| [#70471](https://github.com/vllm-project/vllm/pull/70471#issuecomment-7237766143) | Inkling 2 batch invariance | 64-192 token cache hits exact; a 320-token hit still drifts (GB10 only so far) |
+| [#70266](https://github.com/vllm-project/vllm/issues/70266#issuecomment-7223013380) | prefix caching changes logprobs | reproduced on GB10 with plain text, every hit drifts |
+| [#70334](https://github.com/vllm-project/vllm/pull/70334#issuecomment-7222799708) | Inkling 2 SM120 MoE decode tiling | flat on GB10, bs8 +3% slower |
+| [#70556](https://github.com/vllm-project/vllm/pull/70556#issuecomment-7247924750) | SM120 DeepGEMM FP4 MoE padding | 160 tests pass, new regression test fails on base |
+
+My merged vLLM PRs from this box: [#69021](https://github.com/vllm-project/vllm/pull/69021) (Inkling 2 TMA path on SM12x, 1.2-1.5x),
+[#57378](https://github.com/vllm-project/vllm/pull/57378) (NVML fallback on GB10), [#58149](https://github.com/vllm-project/vllm/pull/58149), [#58232](https://github.com/vllm-project/vllm/pull/58232), [#54048](https://github.com/vllm-project/vllm/pull/54048).
+
+## Scripts
+
+- `scripts/overlay.sh`: run a PR commit without building it (python from the commit, `.so` from a local build, rest from a nightly wheel)
+- `scripts/go.sh`: run `run.sh` with a 5 s temperature log and a 90 C kill switch
+- `scripts/prefix_cache_drift.py`: send each prompt twice, compare logprobs with prefix caching on vs off
+- `scripts/ttft_probe.py`: one request, `max_tokens=1`, whole-request time
+
+## How I compare
+
+- A/B/B/A in fresh processes, and I report the drift between the two A runs
+- fresh `TRITON_CACHE_DIR` and `VLLM_CACHE_ROOT` per run when start-up or compile time matters
+- one heavy job at a time, `--gpu-memory-utilization` 0.6-0.7
