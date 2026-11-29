@@ -13,6 +13,7 @@ caps on.
 
 | PR / issue | What | On GB10 |
 |---|---|---|
+| [#70273](https://github.com/vllm-project/vllm/issues/70273) | NVFP4 server hangs / IMAs with a 2nd busy process on the GPU | reproduced; async scheduling + piecewise CUDA graphs + contention. `--no-async-scheduling` 32/32 x2, async on 0/32. Script: `scripts/colocated_70273/` |
 | [#70567](https://github.com/vllm-project/vllm/pull/70567#issuecomment-7251074077) | fused SM120 MXFP4 MoE input quant + expert scatter | gate was exact sm_120; author widened it to SM12.x in 1164348 (I am co-author). GB10: 12/12 new tests, the replaced step 16.4 -> 4.1 us (2 tok), 66.8 -> 14.5 us (64 tok, V4-Pro shape) |
 | [#70465](https://github.com/vllm-project/vllm/pull/70465#issuecomment-7234769506) | Inkling 2 native MXFP8 prefill experts | gate was exact sm_120, so GB10 got nothing; with family(120): 37/37 tests, TTFT -3.1% (4096 tok), -4.7% (3325 tok). Gate widened in the PR. |
 | [#70466](https://github.com/vllm-project/vllm/pull/70466#issuecomment-7237432967) | Inkling 2 fused prefill controller | same exact-sm_120 gate; with family(120): 9/9 tests, TTFT -1.1 to -3.3% |
@@ -32,6 +33,7 @@ My merged vLLM PRs from this box: [#69021](https://github.com/vllm-project/vllm/
 - `scripts/go.sh`: run `run.sh` with a 5 s temperature log and a 90 C kill switch
 - `scripts/prefix_cache_drift.py`: send each prompt twice, compare logprobs with prefix caching on vs off
 - `scripts/ttft_probe.py`: one request, `max_tokens=1`, whole-request time
+- `scripts/colocated_70273/`: 2 servers on one GPU, bench + embedding load (#70273)
 - `scripts/moe_quant_scatter_bench.py`: old quant+permute vs fused `quantize_and_scatter` (#70567), CUDA graph replay
 
 ## How I compare
