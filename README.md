@@ -14,6 +14,7 @@ caps on.
 | PR / issue | What | On GB10 |
 |---|---|---|
 | [#69595](https://github.com/vllm-project/vllm/pull/69595) | split large-M FP8 / NVFP4 GEMMs on GB10, B cutoff | 16-22 MiB sweep: NVFP4 cliff from ~17 MiB, FP8 from ~18 MiB at 8192 rows. Author moved the FP8 cutoff to 17 MiB in 5e2f8c60. Script: `scripts/gemm_cutoff_69595/` |
+| [#70823](https://github.com/vllm-project/vllm/pull/70823) (mine) | Humming instead of Marlin for NVFP4 W4A16 on SM121 | Muse-Glimmer-30B-NVFP4: prefill 2191 -> 1366 ms (2048 tok), GSM8K 0.880 -> 0.900 |
 | [#70473](https://github.com/vllm-project/vllm/pull/70473#pullrequestreview-6105303305) | Inkling 2 defer same-step prefix hits on short-conv state | 5 copies per batch, run-to-run bitwise 0/50 -> 50/50, hits kept; new tests 3 fail on base / 3 pass |
 | [#70573](https://github.com/vllm-project/vllm/issues/70573#issuecomment-7259421428) | Qwen3-32B W4A16 device-side assert on 216K/122K docs | no repro on 0.33 dev: 200 in 197 s / 132 s. 98304 needs YaRN + `VLLM_ALLOW_LONG_MAX_MODEL_LEN=1` |
 | [#70273](https://github.com/vllm-project/vllm/issues/70273) | NVFP4 server hangs / IMAs with a 2nd busy process on the GPU | reproduced; async scheduling + piecewise CUDA graphs + contention. `--no-async-scheduling` 32/32 x2, async on 0/32. Script: `scripts/colocated_70273/` |
@@ -27,7 +28,7 @@ caps on.
 | [#70334](https://github.com/vllm-project/vllm/pull/70334#issuecomment-7222799708) | Inkling 2 SM120 MoE decode tiling | flat on GB10, bs8 +3% slower |
 | [#70556](https://github.com/vllm-project/vllm/pull/70556#issuecomment-7247924750) | SM120 DeepGEMM FP4 MoE padding | 160 tests pass, new regression test fails on base |
 
-My merged vLLM PRs from this box: [#69021](https://github.com/vllm-project/vllm/pull/69021) (Inkling 2 TMA path on SM12x, 1.2-1.5x),
+My merged vLLM PRs from this box: [#65783](https://github.com/vllm-project/vllm/pull/65783) (no cuDNN FP8 ViT attention on SM 12x), [#69021](https://github.com/vllm-project/vllm/pull/69021) (Inkling 2 TMA path on SM12x, 1.2-1.5x),
 [#57378](https://github.com/vllm-project/vllm/pull/57378) (NVML fallback on GB10), [#58149](https://github.com/vllm-project/vllm/pull/58149), [#58232](https://github.com/vllm-project/vllm/pull/58232), [#54048](https://github.com/vllm-project/vllm/pull/54048).
 
 ## Scripts
