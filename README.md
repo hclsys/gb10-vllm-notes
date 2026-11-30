@@ -37,6 +37,7 @@ My merged vLLM PRs from this box: [#65783](https://github.com/vllm-project/vllm/
 - `scripts/go.sh`: run `run.sh` with a 5 s temperature log and a 90 C kill switch
 - `scripts/prefix_cache_drift.py`: send each prompt twice, compare logprobs with prefix caching on vs off
 - `scripts/ttft_probe.py`: one request, `max_tokens=1`, whole-request time
+- `scripts/humming_nvfp4_w4a16/`: Marlin vs Humming vs CuTe-DSL prefill/decode probe for a W4A16 NVFP4 model (#65560, #70823)
 - `scripts/gemm_cutoff_69595/`: whole vs row-split FP8 / NVFP4 GEMM around the 16 MiB weight cutoff (#69595)
 - `scripts/colocated_70273/`: 2 servers on one GPU, bench + embedding load (#70273)
 - `scripts/moe_quant_scatter_bench.py`: old quant+permute vs fused `quantize_and_scatter` (#70567), CUDA graph replay
