@@ -13,6 +13,7 @@ caps on.
 
 | PR / issue | What | On GB10 |
 |---|---|---|
+| [#69595](https://github.com/vllm-project/vllm/pull/69595) | split large-M FP8 / NVFP4 GEMMs on GB10, B cutoff | 16-22 MiB sweep: NVFP4 cliff from ~17 MiB, FP8 from ~18 MiB at 8192 rows. Script: `scripts/gemm_cutoff_69595/` |
 | [#70473](https://github.com/vllm-project/vllm/pull/70473#pullrequestreview-6105303305) | Inkling 2 defer same-step prefix hits on short-conv state | 5 copies per batch, run-to-run bitwise 0/50 -> 50/50, hits kept; new tests 3 fail on base / 3 pass |
 | [#70573](https://github.com/vllm-project/vllm/issues/70573#issuecomment-7259421428) | Qwen3-32B W4A16 device-side assert on 216K/122K docs | no repro on 0.33 dev: 200 in 197 s / 132 s. 98304 needs YaRN + `VLLM_ALLOW_LONG_MAX_MODEL_LEN=1` |
 | [#70273](https://github.com/vllm-project/vllm/issues/70273) | NVFP4 server hangs / IMAs with a 2nd busy process on the GPU | reproduced; async scheduling + piecewise CUDA graphs + contention. `--no-async-scheduling` 32/32 x2, async on 0/32. Script: `scripts/colocated_70273/` |
@@ -35,6 +36,7 @@ My merged vLLM PRs from this box: [#69021](https://github.com/vllm-project/vllm/
 - `scripts/go.sh`: run `run.sh` with a 5 s temperature log and a 90 C kill switch
 - `scripts/prefix_cache_drift.py`: send each prompt twice, compare logprobs with prefix caching on vs off
 - `scripts/ttft_probe.py`: one request, `max_tokens=1`, whole-request time
+- `scripts/gemm_cutoff_69595/`: whole vs row-split FP8 / NVFP4 GEMM around the 16 MiB weight cutoff (#69595)
 - `scripts/colocated_70273/`: 2 servers on one GPU, bench + embedding load (#70273)
 - `scripts/moe_quant_scatter_bench.py`: old quant+permute vs fused `quantize_and_scatter` (#70567), CUDA graph replay
 
