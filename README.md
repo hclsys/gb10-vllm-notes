@@ -13,7 +13,7 @@ caps on.
 
 | PR / issue | What | On GB10 |
 |---|---|---|
-| [#69595](https://github.com/vllm-project/vllm/pull/69595) | split large-M FP8 / NVFP4 GEMMs on GB10, B cutoff | 16-22 MiB sweep: NVFP4 cliff from ~17 MiB, FP8 from ~18 MiB at 8192 rows. Script: `scripts/gemm_cutoff_69595/` |
+| [#69595](https://github.com/vllm-project/vllm/pull/69595) | split large-M FP8 / NVFP4 GEMMs on GB10, B cutoff | 16-22 MiB sweep: NVFP4 cliff from ~17 MiB, FP8 from ~18 MiB at 8192 rows. Author moved the FP8 cutoff to 17 MiB in 5e2f8c60. Script: `scripts/gemm_cutoff_69595/` |
 | [#70473](https://github.com/vllm-project/vllm/pull/70473#pullrequestreview-6105303305) | Inkling 2 defer same-step prefix hits on short-conv state | 5 copies per batch, run-to-run bitwise 0/50 -> 50/50, hits kept; new tests 3 fail on base / 3 pass |
 | [#70573](https://github.com/vllm-project/vllm/issues/70573#issuecomment-7259421428) | Qwen3-32B W4A16 device-side assert on 216K/122K docs | no repro on 0.33 dev: 200 in 197 s / 132 s. 98304 needs YaRN + `VLLM_ALLOW_LONG_MAX_MODEL_LEN=1` |
 | [#70273](https://github.com/vllm-project/vllm/issues/70273) | NVFP4 server hangs / IMAs with a 2nd busy process on the GPU | reproduced; async scheduling + piecewise CUDA graphs + contention. `--no-async-scheduling` 32/32 x2, async on 0/32. Script: `scripts/colocated_70273/` |
