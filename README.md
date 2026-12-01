@@ -15,6 +15,9 @@ caps on.
 |---|---|---|
 | [#69595](https://github.com/vllm-project/vllm/pull/69595) | split large-M FP8 / NVFP4 GEMMs on GB10, B cutoff | 16-22 MiB sweep: NVFP4 cliff from ~17 MiB, FP8 from ~18 MiB at 8192 rows. Author moved the FP8 cutoff to 17 MiB in 5e2f8c60. Script: `scripts/gemm_cutoff_69595/` |
 | [flashinfer#10166](https://github.com/flashinfer-ai/flashinfer/pull/10166) (mine) | SM120 FP8 FMHA kernels allowed on SM12x | GB10: 6 passed / 78 skipped -> 84 passed. Unblocks FP8 attention for vllm#66987 / #66793 on DGX Spark |
+| [#71093](https://github.com/vllm-project/vllm/pull/71093) (mine) | Humming instead of Marlin for gpt-oss MXFP4 MoE on SM12x | gpt-oss-20b: prefill 289 -> 254 ms (2048 tok), bs8 decode 213 -> 220 tok/s, GSM8K 0.895 -> 0.900 |
+| [#71026](https://github.com/vllm-project/vllm/issues/71026#issuecomment-7317058344) | Qwen3.8-27B decode garbage on sm_120 | not reproducible on GB10 with 0.33.0 or nightly; points at sm_120 / vGPU |
+| [#70886](https://github.com/vllm-project/vllm/pull/70886#issuecomment-7317059179) | poll AsyncOutput copy event on Thor | GB10 (also integrated) has no late step or spin: 11-12 % CPU, so Thor-only is right |
 | [#70823](https://github.com/vllm-project/vllm/pull/70823) (mine) | Humming instead of Marlin for NVFP4 W4A16 on SM121 | Muse-Glimmer-30B-NVFP4: prefill 2191 -> 1366 ms (2048 tok), GSM8K 0.880 -> 0.900 |
 | [#70473](https://github.com/vllm-project/vllm/pull/70473#pullrequestreview-6105303305) | Inkling 2 defer same-step prefix hits on short-conv state | 5 copies per batch, run-to-run bitwise 0/50 -> 50/50, hits kept; new tests 3 fail on base / 3 pass |
 | [#70573](https://github.com/vllm-project/vllm/issues/70573#issuecomment-7259421428) | Qwen3-32B W4A16 device-side assert on 216K/122K docs | no repro on 0.33 dev: 200 in 197 s / 132 s. 98304 needs YaRN + `VLLM_ALLOW_LONG_MAX_MODEL_LEN=1` |
