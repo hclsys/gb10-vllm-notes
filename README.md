@@ -13,7 +13,7 @@ caps on.
 
 | PR / issue | What | On GB10 |
 |---|---|---|
-| [#71783](https://github.com/vllm-project/vllm/pull/71783#issuecomment-7403783737) | Qwen4Exp small-M HC up/gate/mix kernel on SM120 | gate is exact sm_120, GB10 skipped. Kernel on GB10: 1.4-2.8x at M 1-8 and 32, M=16 a wash. Script: `scripts/hc_up_gate_mix_71783/` |
+| [#71783](https://github.com/vllm-project/vllm/pull/71783#issuecomment-7403783737) | Qwen4Exp small-M HC up/gate/mix kernel on SM120 | gate was exact sm_120 (GB10 skipped), widened to family(120) in 9317f8d. Kernel on GB10: 1.4-2.8x at M 1-8 and 32, M=16 a wash. Script: `scripts/hc_up_gate_mix_71783/` |
 | [#71186](https://github.com/vllm-project/vllm/issues/71186#issuecomment-7363488262) | Qwen3-Embedding-4B pooling hangs at startup on GB10 | no repro: 0.34.0 up in 65 s, nightly 75 s. Diff vs reporter: driver 580.178 / kernel 7.0 vs 580.159 / 6.17 |
 | [#69595](https://github.com/vllm-project/vllm/pull/69595) | split large-M FP8 / NVFP4 GEMMs on GB10, B cutoff | 16-22 MiB sweep: NVFP4 cliff from ~17 MiB, FP8 from ~18 MiB at 8192 rows. Author moved the FP8 cutoff to 17 MiB in 5e2f8c60. Script: `scripts/gemm_cutoff_69595/` |
 | [flashinfer#10166](https://github.com/flashinfer-ai/flashinfer/pull/10166) (mine) | SM120 FP8 FMHA kernels allowed on SM12x | GB10: 6 passed / 78 skipped -> 84 passed. Unblocks FP8 attention for vllm#66987 / #66793 on DGX Spark |
