@@ -1,0 +1,27 @@
+# 3 runs, GB10, 2026-12-04, GPU clock locked to 2000 MHz
+## run2.txt
+Qwen4-35B-A3B M= 1 unfused   6.43us fused   3.67us x1.76 maxdiff 0.0039
+Qwen4-35B-A3B M= 2 unfused   9.36us fused   3.52us x2.66 maxdiff 0.0039
+Qwen4-35B-A3B M= 4 unfused   9.38us fused   4.36us x2.15 maxdiff 0.0039
+Qwen4-35B-A3B M= 8 unfused   9.50us fused   6.53us x1.46 maxdiff 0.0039
+Qwen4-35B-A3B M=16 unfused   8.13us fused   8.13us x1.00 maxdiff 0.0078
+Qwen4-35B-A3B M=32 unfused  18.13us fused  10.69us x1.70 maxdiff 0.0078
+Qwen3.8-Flash-Next M= 1 unfused  13.81us fused   4.96us x2.78 maxdiff 0.0039
+Qwen3.8-Flash-Next M= 2 unfused  10.23us fused   5.27us x1.94 maxdiff 0.0039
+Qwen3.8-Flash-Next M= 4 unfused  10.34us fused   5.90us x1.75 maxdiff 0.0039
+Qwen3.8-Flash-Next M= 8 unfused  12.16us fused   7.46us x1.63 maxdiff 0.0039
+Qwen3.8-Flash-Next M=16 unfused  12.97us fused  13.23us x0.98 maxdiff 0.0078
+Qwen3.8-Flash-Next M=32 unfused  20.03us fused  14.18us x1.41 maxdiff 0.0078
+## run3.txt
+Qwen4-35B-A3B M= 1 unfused   6.43us fused   3.81us x1.69 maxdiff 0.0039
+Qwen4-35B-A3B M= 2 unfused   9.34us fused   3.54us x2.64 maxdiff 0.0039
+Qwen4-35B-A3B M= 4 unfused   9.36us fused   4.34us x2.16 maxdiff 0.0039
+Qwen4-35B-A3B M= 8 unfused   9.55us fused   6.55us x1.46 maxdiff 0.0039
+Qwen4-35B-A3B M=16 unfused   8.75us fused   8.13us x1.08 maxdiff 0.0078
+Qwen4-35B-A3B M=32 unfused  18.15us fused  10.58us x1.72 maxdiff 0.0078
+Qwen3.8-Flash-Next M= 1 unfused  13.81us fused   5.33us x2.59 maxdiff 0.0039
+Qwen3.8-Flash-Next M= 2 unfused  10.76us fused   5.30us x2.03 maxdiff 0.0039
+Qwen3.8-Flash-Next M= 4 unfused  10.74us fused   6.30us x1.70 maxdiff 0.0039
+Qwen3.8-Flash-Next M= 8 unfused  12.73us fused   7.46us x1.71 maxdiff 0.0039
+Qwen3.8-Flash-Next M=16 unfused  12.97us fused  13.39us x0.97 maxdiff 0.0078
+Qwen3.8-Flash-Next M=32 unfused  20.02us fused  14.17us x1.41 maxdiff 0.0078
