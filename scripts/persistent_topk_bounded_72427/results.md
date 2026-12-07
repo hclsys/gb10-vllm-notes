@@ -64,3 +64,32 @@ DSA_dec | 8 | 65536 | 65536 | 2048 | 415.9/412.1 | 233.0/231.5 | 1.78x | True/Tr
 DSA_dec | 16 | 32768 | 65536 | 2048 | 339.2/342.2 | 161.8/162.9 | 2.10x | True/True/True/True
 DSA_dec | 16 | 65536 | 65536 | 2048 | 540.1/539.6 | 235.0/235.0 | 2.30x | True/True/True/True
 ```
+
+## guard re-check: base (b338d2085f, main topk unchanged through 590ba965f9) vs PR head 09d5cd3b50 (single-wave guard 5919f45)
+Same harness, arm pr2. GPU clock locked to 2000 MHz (thermal).
+```
+case | rows | vis | cols | k | base A1/A2 us | pr B1/B2 us | speedup | exact
+QSA_dec | 1 | 139392 | 139392 | 512 | 209.2/205.1 | 209.7/207.6 | 0.99x | True/True/True/True
+QSA_dec | 2 | 139392 | 139392 | 512 | 196.8/195.0 | 198.6/198.0 | 0.99x | True/True/True/True
+QSA_dec | 3 | 139392 | 139392 | 512 | 370.3/370.8 | 290.9/292.0 | 1.27x | True/True/True/True
+QSA_dec | 4 | 139392 | 139392 | 512 | 373.2/374.5 | 292.9/293.0 | 1.28x | True/True/True/True
+QSA_dec | 8 | 139392 | 139392 | 512 | 582.6/584.2 | 295.8/295.5 | 1.97x | True/True/True/True
+QSA_dec | 16 | 139392 | 139392 | 512 | 760.5/753.0 | 301.3/302.2 | 2.51x | True/True/True/True
+QSA_dec | 1 | 65536 | 139392 | 512 | 205.1/208.1 | 205.1/206.1 | 1.00x | True/True/True/True
+QSA_dec | 2 | 65536 | 139392 | 512 | 197.7/198.8 | 197.2/198.5 | 1.00x | True/True/True/True
+QSA_dec | 4 | 65536 | 139392 | 512 | 374.7/370.7 | 197.5/196.8 | 1.89x | True/True/True/True
+QSA_dec | 6 | 65536 | 139392 | 512 | 392.8/392.0 | 197.8/196.5 | 1.99x | True/True/True/True
+QSA_dec | 8 | 65536 | 139392 | 512 | 574.9/575.3 | 198.5/198.3 | 2.90x | True/True/True/True
+QSA_dec | 16 | 65536 | 139392 | 512 | 729.9/737.1 | 200.7/200.9 | 3.65x | True/True/True/True
+QSA_dec | 1 | 16384 | 139392 | 512 | 122.6/122.2 | 122.4/122.7 | 1.00x | True/True/True/True
+QSA_dec | 4 | 16384 | 139392 | 512 | 196.8/196.8 | 88.2/88.2 | 2.23x | True/True/True/True
+QSA_dec | 8 | 16384 | 139392 | 512 | 283.4/284.3 | 88.3/88.3 | 3.21x | True/True/True/True
+DSA_dec | 1 | 65536 | 65536 | 2048 | 206.1/205.1 | 205.0/208.2 | 1.00x | True/True/True/True
+DSA_dec | 2 | 65536 | 65536 | 2048 | 196.8/196.8 | 196.8/196.8 | 1.00x | True/True/True/True
+DSA_dec | 4 | 65536 | 65536 | 2048 | 201.0/199.2 | 200.8/200.6 | 1.00x | True/True/True/True
+DSA_dec | 6 | 65536 | 65536 | 2048 | 220.8/219.9 | 221.1/220.4 | 1.00x | True/True/True/True
+DSA_dec | 8 | 65536 | 65536 | 2048 | 413.5/413.5 | 232.6/232.5 | 1.78x | True/True/True/True
+DSA_dec | 16 | 65536 | 65536 | 2048 | 537.2/536.9 | 233.5/234.6 | 2.29x | True/True/True/True
+DSA_dec | 4 | 32768 | 65536 | 2048 | 180.5/180.4 | 180.6/180.4 | 1.00x | True/True/True/True
+QSA_pre | 512 | 20000 | 139392 | 512 | 8676.1/8650.8 | 1988.0/1968.0 | 4.38x | True/True/True/True
+```
