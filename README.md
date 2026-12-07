@@ -13,6 +13,7 @@ caps on.
 
 | PR / issue | What | On GB10 |
 |---|---|---|
+| [#72427](https://github.com/vllm-project/vllm/pull/72427#issuecomment-7479884769) | bounded 1-CTA radix top-k for <128 KiB smem (QSA/DSA indexer) | 1.2-7.2x on most shapes, but bs 1-2 at 96K-139K cols 0.68-0.96x (DSA k=2048 bs<=4 at 64K 0.86-0.90x). Script: `scripts/persistent_topk_bounded_72427/` |
 | [#71924](https://github.com/vllm-project/vllm/pull/71924) | Triton head-256 prefill launch on SM120 w/ quantized KV | gate was exact sm_120, widened to family(120) after my numbers. New launch on GB10: 1.32-1.84x at 512/2048 tokens, bit-identical. Script: `scripts/triton_head256_prefill_71924/` |
 | [#71783](https://github.com/vllm-project/vllm/pull/71783#issuecomment-7403783737) | Qwen4Exp small-M HC up/gate/mix kernel on SM120 | gate was exact sm_120 (GB10 skipped), widened to family(120) in 9317f8d. Kernel on GB10: 1.4-2.8x at M 1-8 and 32, M=16 a wash. Script: `scripts/hc_up_gate_mix_71783/` |
 | [#71186](https://github.com/vllm-project/vllm/issues/71186#issuecomment-7363488262) | Qwen3-Embedding-4B pooling hangs at startup on GB10 | no repro: 0.34.0 up in 65 s, nightly 75 s. Diff vs reporter: driver 580.178 / kernel 7.0 vs 580.159 / 6.17 |
@@ -48,6 +49,7 @@ My merged vLLM PRs from this box: [#65783](https://github.com/vllm-project/vllm/
 - `scripts/gemm_cutoff_69595/`: whole vs row-split FP8 / NVFP4 GEMM around the 16 MiB weight cutoff (#69595)
 - `scripts/colocated_70273/`: 2 servers on one GPU, bench + embedding load (#70273)
 - `scripts/triton_head256_prefill_71924/`: Triton unified attention head 256, main launch vs #71924 launch, fp8 per-tensor and per-token-head KV
+- `scripts/persistent_topk_bounded_72427/`: stock persistent_topk vs #72427 bounded radix top-k, standalone builds, QSA/DSA shapes
 - `scripts/hc_up_gate_mix_71783/`: fused small-M HC up/gate/mix vs F.linear + hc_gate_mix (#71783), CUDA graph replay
 - `scripts/moe_quant_scatter_bench.py`: old quant+permute vs fused `quantize_and_scatter` (#70567), CUDA graph replay
 
