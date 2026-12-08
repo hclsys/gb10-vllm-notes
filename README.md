@@ -13,6 +13,7 @@ caps on.
 
 | PR / issue | What | On GB10 |
 |---|---|---|
+| [#72760](https://github.com/vllm-project/vllm/pull/72760#issuecomment-7514409555) | FlexAttention direct-build BLOCK_M on <144 KiB smem GPUs | hd=256 (128,64) out of resource on main, fixed by PR. But PR halves BLOCK_M for every head_dim: hd 64/128 1.6-1.8x slower; at hd=256 BLOCK_M=64 fits and is ~16% faster than 32. Script: `scripts/flex_direct_build_block_m_72760/` |
 | [#72560](https://github.com/vllm-project/vllm/pull/72560#issuecomment-7497103760) | Qwen4Exp hc_down_silu split-K table for SM120 | gate was exact sm_120 (GB10 kept the SM100f table), widened to family(120) after my numbers. On GB10 the SM120 table is 1.3-2.4x faster (SM100f loses to cuBLAS from M=17). Script: `scripts/hc_down_silu_splitk_72560/` |
 | [#72427](https://github.com/vllm-project/vllm/pull/72427#issuecomment-7479884769) | bounded 1-CTA radix top-k for <128 KiB smem (QSA/DSA indexer) | 1.2-7.2x on most shapes, but bs 1-2 at 96K-139K cols 0.68-0.96x (DSA k=2048 bs<=4 at 64K 0.86-0.90x). Script: `scripts/persistent_topk_bounded_72427/` |
 | [#71924](https://github.com/vllm-project/vllm/pull/71924) | Triton head-256 prefill launch on SM120 w/ quantized KV | gate was exact sm_120, widened to family(120) after my numbers. New launch on GB10: 1.32-1.84x at 512/2048 tokens, bit-identical. Script: `scripts/triton_head256_prefill_71924/` |
