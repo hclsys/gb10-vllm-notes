@@ -93,3 +93,35 @@ DSA_dec | 16 | 65536 | 65536 | 2048 | 537.2/536.9 | 233.5/234.6 | 2.29x | True/T
 DSA_dec | 4 | 32768 | 65536 | 2048 | 180.5/180.4 | 180.6/180.4 | 1.00x | True/True/True/True
 QSA_pre | 512 | 20000 | 139392 | 512 | 8676.1/8650.8 | 1988.0/1968.0 | 4.38x | True/True/True/True
 ```
+
+## Re-check at head aa7f0df21f (2026-12-08)
+
+- Standalone build: CMake now generates the `bounded_radix_topk_k{512,1024,2048}.cu` TUs from `VLLM_FOR_EACH_BOUNDED_RADIX_TOPK`; generated the same 3 one-line files by hand. Dispatch for contiguous logits is equivalent to 09d5cd3 (stride check moved to the top).
+- `bash drive_g3.sh <scratch>` (base b338d20 vs pr3 = aa7f0df), A/B/B/A fresh processes. GPU clock locked to 2000 MHz (thermal).
+
+```
+case | rows | vis | cols | k | base A1/A2 us | pr B1/B2 us | speedup | exact
+QSA_dec | 1 | 139392 | 139392 | 512 | 206.6/205.1 | 210.3/205.0 | 0.99x | True/True/True/True
+QSA_dec | 2 | 139392 | 139392 | 512 | 197.9/198.9 | 198.4/198.7 | 1.00x | True/True/True/True
+QSA_dec | 3 | 139392 | 139392 | 512 | 371.7/371.7 | 292.4/292.4 | 1.27x | True/True/True/True
+QSA_dec | 4 | 139392 | 139392 | 512 | 374.2/373.6 | 292.9/290.9 | 1.28x | True/True/True/True
+QSA_dec | 8 | 139392 | 139392 | 512 | 580.1/585.2 | 295.8/296.0 | 1.97x | True/True/True/True
+QSA_dec | 16 | 139392 | 139392 | 512 | 756.8/755.9 | 301.4/302.0 | 2.51x | True/True/True/True
+QSA_dec | 1 | 65536 | 139392 | 512 | 205.3/207.3 | 205.1/207.3 | 1.00x | True/True/True/True
+QSA_dec | 2 | 65536 | 139392 | 512 | 197.3/196.9 | 197.6/197.6 | 1.00x | True/True/True/True
+QSA_dec | 4 | 65536 | 139392 | 512 | 370.8/374.7 | 197.0/196.9 | 1.89x | True/True/True/True
+QSA_dec | 6 | 65536 | 139392 | 512 | 392.7/392.9 | 197.3/196.8 | 1.99x | True/True/True/True
+QSA_dec | 8 | 65536 | 139392 | 512 | 573.1/578.9 | 198.8/198.6 | 2.90x | True/True/True/True
+QSA_dec | 16 | 65536 | 139392 | 512 | 728.3/729.5 | 200.7/200.9 | 3.63x | True/True/True/True
+QSA_dec | 1 | 16384 | 139392 | 512 | 122.7/122.8 | 122.8/122.8 | 1.00x | True/True/True/True
+QSA_dec | 4 | 16384 | 139392 | 512 | 197.0/196.8 | 88.2/88.2 | 2.23x | True/True/True/True
+QSA_dec | 8 | 16384 | 139392 | 512 | 283.6/283.9 | 87.8/88.3 | 3.22x | True/True/True/True
+DSA_dec | 1 | 65536 | 65536 | 2048 | 205.5/208.8 | 208.6/205.3 | 1.00x | True/True/True/True
+DSA_dec | 2 | 65536 | 65536 | 2048 | 197.1/196.8 | 196.9/196.8 | 1.00x | True/True/True/True
+DSA_dec | 4 | 65536 | 65536 | 2048 | 200.0/196.8 | 198.8/200.6 | 0.99x | True/True/True/True
+DSA_dec | 6 | 65536 | 65536 | 2048 | 218.8/220.4 | 221.8/221.5 | 0.99x | True/True/True/True
+DSA_dec | 8 | 65536 | 65536 | 2048 | 411.6/413.4 | 232.7/232.4 | 1.77x | True/True/True/True
+DSA_dec | 16 | 65536 | 65536 | 2048 | 539.1/538.4 | 234.1/234.9 | 2.30x | True/True/True/True
+DSA_dec | 4 | 32768 | 65536 | 2048 | 180.5/180.4 | 180.4/180.4 | 1.00x | True/True/True/True
+QSA_pre | 512 | 20000 | 139392 | 512 | 8636.0/8641.0 | 1944.0/1984.0 | 4.40x | True/True/True/True
+```
