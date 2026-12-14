@@ -13,6 +13,7 @@ caps on.
 
 | PR / issue | What | On GB10 |
 |---|---|---|
+| [#58989](https://github.com/vllm-project/vllm/pull/58989#issuecomment-7692743234) | prefer Triton over DeepGEMM for block FP8 MoE on SM12x | large-M follow-up: Triton still wins at M=4096 on GB10 (-9% / -3%), loses at 8192 (+8% / +18%); SM120 crossed before 4096. GB10 serve default is 2048 batched tokens. Script: `scripts/fp8_moe_triton_vs_deepgemm_largeM_58989/` |
 | [#74065](https://github.com/vllm-project/vllm/pull/74065#issuecomment-7678077973) | keep FlashInfer GDN prefill under batch invariance | FlashInfer GDN prefill on sm_121: 9000-token seq alone vs packed with 9 others, no CP, 0 diff (output and state). CP on vs off: 5977878/18432000 outputs differ. SM12x can use the same path. Script: `scripts/gdn_fi_prefill_bi_74065/` |
 | [#73160](https://github.com/vllm-project/vllm/pull/73160#issuecomment-7562187053) | small-batch NVFP4 MoE with BF16 activations for b12x on SM12x | CUDA 13.0 (DGX OS) ptxas rejects `cvt.rn.bf16x2.e2m1x2`, CMake min is 12.8 so a 12.8-13.0 source build fails; 13.2/13.5 OK. Built with 13.5: 12/12 new tests. 1-4% faster than b12x W4A4 up to 8 tokens, 3-5% slower at 16. Script: `scripts/nvfp4_moe_w4a16_73160/` |
 | [#73085](https://github.com/vllm-project/vllm/pull/73085#issuecomment-7551435010) | small-batch FP8 GEMM for per-tensor FP8 linears on SM12x | 101/101 tests on GB10. 1.1-1.4x vs bmm_fp8 at most shapes, but K=14336 even at M=8 and ~5% slower at M=12-16 (3 runs). Script: `scripts/fp8_skinny_mm_73085/` |
