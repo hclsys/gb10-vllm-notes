@@ -169,3 +169,54 @@ NVIDIA GB10, latency in us, weight GB/s for skinny
   8192   8192  12   325.12     330.05   302.20    207
   8192   8192  16   327.03     325.04   303.40    206
 ```
+
+## 7e70240: caps vs autotuned bmm_fp8 (12-15)
+
+PR's new bench (32 layers back to back, FlashInfer autotuned per shape). Test 101 passed in 1.41s. 2 runs. GPU clock locked to 2000 MHz (thermal). us per GEMM, mean of 2 runs; used = PR's cap sends this M to skinny.
+
+```
+ 12288   2048   1 skinny   113.4 flashinfer   132.9 cutlass   113.9  sk/fi -14.6%  used=yes
+ 12288   2048   2 skinny   114.4 flashinfer   133.8 cutlass   114.0  sk/fi -14.5%  used=yes
+ 12288   2048   4 skinny   114.3 flashinfer   122.0 cutlass   113.5  sk/fi  -6.3%  used=yes
+ 12288   2048   8 skinny   115.0 flashinfer   123.7 cutlass   114.7  sk/fi  -7.0%  used=yes
+ 12288   2048  12 skinny   118.2 flashinfer   122.5 cutlass   115.5  sk/fi  -3.5%  used=yes
+ 12288   2048  16 skinny   118.9 flashinfer   121.3 cutlass   116.1  sk/fi  -2.0%  used=yes
+  9216   2048   1 skinny    86.0 flashinfer   103.8 cutlass    85.5  sk/fi -17.2%  used=yes
+  9216   2048   2 skinny    86.0 flashinfer   100.4 cutlass    85.4  sk/fi -14.4%  used=yes
+  9216   2048   4 skinny    86.6 flashinfer    98.1 cutlass    85.3  sk/fi -11.8%  used=yes
+  9216   2048   8 skinny    87.0 flashinfer    93.4 cutlass    85.4  sk/fi  -6.9%  used=yes
+  9216   2048  12 skinny    88.8 flashinfer    94.8 cutlass    86.1  sk/fi  -6.2%  used=yes
+  9216   2048  16 skinny    88.8 flashinfer    95.0 cutlass    86.2  sk/fi  -6.6%  used=yes
+  2048   4096   1 skinny    38.0 flashinfer    56.1 cutlass    41.3  sk/fi -32.2%  used=yes
+  2048   4096   2 skinny    38.1 flashinfer    55.9 cutlass    41.0  sk/fi -31.8%  used=yes
+  2048   4096   4 skinny    38.1 flashinfer    56.0 cutlass    41.0  sk/fi -32.0%  used=yes
+  2048   4096   8 skinny    39.0 flashinfer    55.8 cutlass    41.0  sk/fi -30.1%  used=yes
+  2048   4096  12 skinny    41.1 flashinfer    55.8 cutlass    41.0  sk/fi -26.4%  used=yes
+  2048   4096  16 skinny    40.8 flashinfer    55.3 cutlass    41.3  sk/fi -26.1%  used=yes
+  6144   4096   1 skinny   114.0 flashinfer   131.4 cutlass   117.5  sk/fi -13.2%  used=yes
+  6144   4096   2 skinny   113.8 flashinfer   131.5 cutlass   117.3  sk/fi -13.4%  used=yes
+  6144   4096   4 skinny   114.9 flashinfer   129.4 cutlass   117.2  sk/fi -11.2%  used=yes
+  6144   4096   8 skinny   116.3 flashinfer   126.8 cutlass   117.6  sk/fi  -8.3%  used=yes
+  6144   4096  12 skinny   116.2 flashinfer   124.6 cutlass   118.0  sk/fi  -6.8%  used=no
+  6144   4096  16 skinny   117.1 flashinfer   123.8 cutlass   118.1  sk/fi  -5.4%  used=no
+  4096   4096   1 skinny    76.4 flashinfer    91.3 cutlass    77.7  sk/fi -16.2%  used=yes
+  4096   4096   2 skinny    77.0 flashinfer    90.6 cutlass    78.4  sk/fi -14.9%  used=yes
+  4096   4096   4 skinny    77.5 flashinfer    88.8 cutlass    77.9  sk/fi -12.7%  used=yes
+  4096   4096   8 skinny    76.9 flashinfer    87.4 cutlass    77.9  sk/fi -12.0%  used=yes
+  4096   4096  12 skinny    80.0 flashinfer    86.6 cutlass    77.9  sk/fi  -7.6%  used=yes
+  4096   4096  16 skinny    80.0 flashinfer    85.9 cutlass    78.1  sk/fi  -6.9%  used=yes
+ 28672   4096   1 skinny   496.8 flashinfer   548.6 cutlass   524.5  sk/fi  -9.4%  used=yes
+ 28672   4096   2 skinny   498.8 flashinfer   574.3 cutlass   525.7  sk/fi -13.2%  used=yes
+ 28672   4096   4 skinny   503.1 flashinfer   563.6 cutlass   528.1  sk/fi -10.7%  used=no
+ 28672   4096   8 skinny   512.2 flashinfer   553.3 cutlass   531.0  sk/fi  -7.4%  used=no
+ 28672   4096  12 skinny   534.4 flashinfer   548.4 cutlass   534.8  sk/fi  -2.6%  used=no
+ 28672   4096  16 skinny   539.8 flashinfer   547.8 cutlass   537.0  sk/fi  -1.5%  used=no
+  4096  14336   1 skinny   274.9 flashinfer   292.4 cutlass   269.4  sk/fi  -6.0%  used=yes
+  4096  14336   2 skinny   277.7 flashinfer   293.3 cutlass   269.6  sk/fi  -5.3%  used=yes
+  4096  14336   4 skinny   282.1 flashinfer   287.5 cutlass   269.9  sk/fi  -1.9%  used=yes
+  4096  14336   8 skinny   286.9 flashinfer   281.9 cutlass   270.5  sk/fi  +1.8%  used=yes
+  4096  14336  12 skinny   291.9 flashinfer   276.5 cutlass   273.2  sk/fi  +5.6%  used=no
+  4096  14336  16 skinny   291.9 flashinfer   277.7 cutlass   272.1  sk/fi  +5.1%  used=no
+```
+
+GB10: skinny stays ahead of tuned FlashInfer to M=16 for every shape except K=14336 (crosses between M=4 and 8). Comment: https://github.com/vllm-project/vllm/pull/73085#issuecomment-7713430192
