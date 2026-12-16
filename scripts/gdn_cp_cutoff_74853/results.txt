@@ -1,0 +1,37 @@
+GB10 (sm_121, 48 SMs), FlashInfer 0.7.7, GPU clock locked to 2000 MHz (thermal). Median of 20, us.
+
+0.7.7 NVIDIA GB10 (12, 1) SMs 48 HQK 16 HV 32
+T=  1024 regular    182.0 us  cp    395.7 us  cp/regular  2.17
+T=  2048 regular    305.5 us  cp    704.1 us  cp/regular  2.30
+T=  3072 regular    434.7 us  cp   1064.2 us  cp/regular  2.45
+T=  4096 regular    548.4 us  cp   1374.7 us  cp/regular  2.51
+T=  6144 regular    784.7 us  cp   2001.0 us  cp/regular  2.55
+T=  8192 regular   1021.2 us  cp   2608.1 us  cp/regular  2.55
+T= 12288 regular   1533.0 us  cp   3834.4 us  cp/regular  2.50
+T= 16384 regular   1942.1 us  cp   5031.7 us  cp/regular  2.59
+
+0.7.7 NVIDIA GB10 (12, 1) SMs 48 HQK 16 HV 16
+T=  1024 regular    155.9 us  cp    282.9 us  cp/regular  1.82
+T=  2048 regular    262.2 us  cp    440.9 us  cp/regular  1.68
+T=  3072 regular    357.3 us  cp    669.1 us  cp/regular  1.87
+T=  4096 regular    453.4 us  cp    893.3 us  cp/regular  1.97
+T=  6144 regular    644.8 us  cp   1342.6 us  cp/regular  2.08
+T=  8192 regular    832.8 us  cp   1767.0 us  cp/regular  2.12
+T= 12288 regular   1211.9 us  cp   2621.8 us  cp/regular  2.16
+T= 16384 regular   1592.6 us  cp   3368.1 us  cp/regular  2.11
+
+0.7.7 NVIDIA GB10 (12, 1) SMs 48 HQK 4 HV 8
+T=  1024 regular    155.1 us  cp    250.5 us  cp/regular  1.62
+T=  2048 regular    249.2 us  cp    286.0 us  cp/regular  1.15
+T=  3072 regular    344.7 us  cp    364.5 us  cp/regular  1.06
+T=  4096 regular    441.3 us  cp    413.1 us  cp/regular  0.94
+T=  6144 regular    631.3 us  cp    563.5 us  cp/regular  0.89
+T=  8192 regular    821.2 us  cp    723.5 us  cp/regular  0.88
+T= 12288 regular   1199.9 us  cp   1036.7 us  cp/regular  0.86
+T= 16384 regular   1579.0 us  cp   1329.5 us  cp/regular  0.84
+
+ref.py (naive fp32 recurrence):
+0.7.7 T=1024 H=32 use_cp=False: out rel err 5.99e-03  state rel err 6.67e-03
+0.7.7 T=1024 H=32 use_cp=True: out rel err 5.99e-03  state rel err 3.94e-03
+0.7.7 T=8192 H=32 use_cp=False: out rel err 7.71e-03  state rel err 5.87e-03
+0.7.7 T=8192 H=32 use_cp=True: out rel err 7.71e-03  state rel err 5.95e-03
