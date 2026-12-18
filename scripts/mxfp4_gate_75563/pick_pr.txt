@@ -1,0 +1,2 @@
+act mxfp4-dyn -> MarlinMxFp4LinearKernel
+act none(W4A16) -> MarlinMxFp4LinearKernel

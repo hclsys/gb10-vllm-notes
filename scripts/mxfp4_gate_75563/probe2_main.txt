@@ -1,0 +1,14 @@
+shapes torch.Size([16, 512]) torch.Size([128, 32]) torch.Size([512, 512]) torch.Size([512, 32]) torch.uint8
+mm FAIL ValueError SM12x cute-dsl requires NVFP4 with 128x4 scales
+  File "<venv>/lib/python3.12/site-packages/flashinfer/utils.py", line 1647, in wrapper
+    if not _is_problem_size_supported(**kwargs_with_defaults):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<venv>/lib/python3.12/site-packages/flashinfer/utils.py", line 1529, in _is_problem_size_supported
+    return common_check(*args, **kwargs) and req_checker(*args, **kwargs)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<venv>/lib/python3.12/site-packages/flashinfer/gemm/gemm_base.py", line 8421, in _cute_dsl_gemm_fp4_requirement
+    return check_requirement(
+           ^^^^^^^^^^^^^^^^^^
+  File "<venv>/lib/python3.12/site-packages/flashinfer/gemm/kernels/sm12x_cute/runner.py", line 70, in check_requirement
+    raise ValueError("SM12x cute-dsl requires NVFP4 with 128x4 scales")
+ValueError: SM12x cute-dsl requires NVFP4 with 128x4 scales
