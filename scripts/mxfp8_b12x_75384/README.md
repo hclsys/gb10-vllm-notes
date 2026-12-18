@@ -10,3 +10,9 @@ PR head 713632c794 overlaid on the nightly venv (flashinfer 0.7.3, torch 2.14.0+
 ```
 PYTHONPATH=<overlay>/src taskset -c 5-9,15-19 python bench_cold.py
 ```
+
+## Update: CUDA graph (answers the author's question)
+
+`bench_graph.py`: each arm captured in a `torch.cuda.CUDAGraph` over the rotated copies, `graph2_run1/2.txt`.
+- The eager b12x floor (150-180 µs) was host launch time. Under graphs M 32-128 is a tie on all 8 shapes (within ~5%, worst +7%); b12x 2.6-3.8x faster at M <= 16, 1.3-1.5x at M=512.
+- `b12x pack_weight` aliases its fp8 input, so the eager scripts' b12x copies shared one weight (small shapes in L2). `bench_graph.py` packs each clone.
