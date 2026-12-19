@@ -13,6 +13,7 @@ caps on.
 
 | PR / issue | What | On GB10 |
 |---|---|---|
+| [flashinfer#11089](https://github.com/flashinfer-ai/flashinfer/pull/11089) | GDN prefill `use_cp="auto"` takes the HBM threshold on GB10 | 1 x 16 and 2 x 8 v-heads go to CP, 1.6-2.1x slower than regular; fix counts GB10 as non-HBM, other shapes unchanged. Script: `scripts/gdn_cp_gb10_flashinfer/` |
 | [#75615](https://github.com/vllm-project/vllm/pull/75615#issuecomment-7846932216) | cuteDSL ll_fp32w for fp32 MoE router GEMM on SM12x | inside the PR caps: bf16 M<=16 2.28x over cuBLAS, 0/54 losses; fp32 M<=4 2.13x, 1/27 (Kimi-K2 M=4). Above the caps it loses, so 16 / 4 hold on GB10 too. Script: `scripts/ll_fp32w_router_75615/` |
 | [#75563](https://github.com/vllm-project/vllm/pull/75563#issuecomment-7846931567) | MXFP4 linear kernel pick on SM12x | main picks FlashInfer for W4A4 and it errors at the first GEMM; PR picks Marlin. b12x MXFP4 GEMM does not compile yet (flashinfer#9606). Script: `scripts/mxfp4_gate_75563/` |
 | [#75384](https://github.com/vllm-project/vllm/pull/75384#issuecomment-7824970601) | prefer b12x over FlashInfer CUTLASS for MXFP8 linears on SM12x | CUDA graph, cold L2: b12x 2.6-3.8x faster at M<=16, tie at M 32-128 (within ~5%), 1.3-1.5x at M=512; CUTLASS mm_mxfp8 3-8x slower at M=8192. Eager b12x has a ~150 µs launch floor. Script: `scripts/mxfp8_b12x_75384/` |
