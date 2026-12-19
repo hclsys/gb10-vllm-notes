@@ -13,6 +13,7 @@ caps on.
 
 | PR / issue | What | On GB10 |
 |---|---|---|
+| [#75723](https://github.com/vllm-project/vllm/pull/75723#issuecomment-7876854646) | Inkling 2 SM12x ll GEMM test: fp64 bound at both shapes | 16/16 pass main and PR. Worst error over rounding 7.88e-4 (6552x2304), 1.14e-5 (131x130), same as SM120, so 2e-3 holds. `torch.mm` matches the kernel only at 2-104 rows here. Script: `scripts/ll_gemm_test_75723/` |
 | [#75503](https://github.com/vllm-project/vllm/pull/75503#issuecomment-7870773284) | ll_bf16 router GEMM split-K (6,4) -> (2,4) on SM12x | sum over 8 shapes x 7 M: cuBLAS 525.7 µs, (6,4) 709.9, (2,4) 303.9. (2,4) holds on 48 SMs; only loses at M=32, K>=6144, N=256 (~3-6%). Script: `scripts/ll_bf16_router_75503/` |
 | [flashinfer#11089](https://github.com/flashinfer-ai/flashinfer/pull/11089) | GDN prefill `use_cp="auto"` takes the HBM threshold on GB10 | 1 x 16 and 2 x 8 v-heads go to CP, 1.6-2.1x slower than regular; fix counts GB10 as non-HBM, other shapes unchanged. Script: `scripts/gdn_cp_gb10_flashinfer/` |
 | [#75615](https://github.com/vllm-project/vllm/pull/75615#issuecomment-7846932216) | cuteDSL ll_fp32w for fp32 MoE router GEMM on SM12x | inside the PR caps: bf16 M<=16 2.28x over cuBLAS, 0/54 losses; fp32 M<=4 2.13x, 1/27 (Kimi-K2 M=4). Above the caps it loses, so 16 / 4 hold on GB10 too. Script: `scripts/ll_fp32w_router_75615/` |
