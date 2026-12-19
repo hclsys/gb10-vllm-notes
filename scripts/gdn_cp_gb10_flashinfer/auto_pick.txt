@@ -1,0 +1,29 @@
+0.7.7 NVIDIA GB10 (12, 1) SMs 48
+seqs=1 HQK=16 HV=16 T/seq=  2048  regular    261.4  cp    445.4  cp/reg 1.70  auto stock=cp gb10-fix=reg
+seqs=1 HQK=16 HV=16 T/seq=  4096  regular    450.1  cp    867.5  cp/reg 1.93  auto stock=cp gb10-fix=reg
+seqs=1 HQK=16 HV=16 T/seq=  8192  regular    829.2  cp   1736.3  cp/reg 2.09  auto stock=cp gb10-fix=reg
+seqs=1 HQK=16 HV=16 T/seq= 16384  regular   1590.0  cp   3292.4  cp/reg 2.07  auto stock=cp gb10-fix=reg
+seqs=1 HQK=16 HV=32 T/seq=  2048  regular    304.1  cp    686.3  cp/reg 2.26  auto stock=reg gb10-fix=reg
+seqs=1 HQK=16 HV=32 T/seq=  4096  regular    530.6  cp   1318.0  cp/reg 2.48  auto stock=reg gb10-fix=reg
+seqs=1 HQK=16 HV=32 T/seq=  8192  regular    956.1  cp   2505.8  cp/reg 2.62  auto stock=reg gb10-fix=reg
+seqs=1 HQK=16 HV=32 T/seq= 16384  regular   1839.3  cp   4925.9  cp/reg 2.68  auto stock=reg gb10-fix=reg
+seqs=1 HQK= 4 HV= 8 T/seq=  2048  regular    248.8  cp    282.1  cp/reg 1.13  auto stock=cp gb10-fix=cp
+seqs=1 HQK= 4 HV= 8 T/seq=  4096  regular    441.1  cp    419.2  cp/reg 0.95  auto stock=cp gb10-fix=cp
+seqs=1 HQK= 4 HV= 8 T/seq=  8192  regular    819.2  cp    709.1  cp/reg 0.87  auto stock=cp gb10-fix=cp
+seqs=1 HQK= 4 HV= 8 T/seq= 16384  regular   1575.6  cp   1315.9  cp/reg 0.84  auto stock=cp gb10-fix=cp
+seqs=1 HQK= 8 HV= 8 T/seq=  2048  regular    248.7  cp    299.5  cp/reg 1.20  auto stock=cp gb10-fix=cp
+seqs=1 HQK= 8 HV= 8 T/seq=  4096  regular    443.3  cp    461.6  cp/reg 1.04  auto stock=cp gb10-fix=cp
+seqs=1 HQK= 8 HV= 8 T/seq=  8192  regular    820.5  cp    876.2  cp/reg 1.07  auto stock=cp gb10-fix=cp
+seqs=1 HQK= 8 HV= 8 T/seq= 16384  regular   1578.9  cp   1670.5  cp/reg 1.06  auto stock=cp gb10-fix=cp
+seqs=2 HQK=16 HV=16 T/seq=  2048  regular    378.5  cp    910.6  cp/reg 2.41  auto stock=reg gb10-fix=reg
+seqs=2 HQK=16 HV=16 T/seq=  4096  regular    687.8  cp   1748.5  cp/reg 2.54  auto stock=reg gb10-fix=reg
+seqs=2 HQK=16 HV=16 T/seq=  8192  regular   1639.9  cp   4213.6  cp/reg 2.57  auto stock=reg gb10-fix=reg
+seqs=2 HQK=16 HV=16 T/seq= 16384  regular   2520.7  cp   6443.7  cp/reg 2.56  auto stock=reg gb10-fix=reg
+seqs=2 HQK= 4 HV= 8 T/seq=  2048  regular    252.8  cp    417.6  cp/reg 1.65  auto stock=cp gb10-fix=reg
+seqs=2 HQK= 4 HV= 8 T/seq=  4096  regular    447.0  cp    705.5  cp/reg 1.58  auto stock=cp gb10-fix=reg
+seqs=2 HQK= 4 HV= 8 T/seq=  8192  regular    827.8  cp   1339.9  cp/reg 1.62  auto stock=cp gb10-fix=reg
+seqs=2 HQK= 4 HV= 8 T/seq= 16384  regular   1584.6  cp   2499.4  cp/reg 1.58  auto stock=cp gb10-fix=reg
+seqs=4 HQK= 4 HV= 8 T/seq=  2048  regular    318.4  cp    858.6  cp/reg 2.70  auto stock=reg gb10-fix=reg
+seqs=4 HQK= 4 HV= 8 T/seq=  4096  regular    526.0  cp   1504.2  cp/reg 2.86  auto stock=reg gb10-fix=reg
+seqs=4 HQK= 4 HV= 8 T/seq=  8192  regular    998.1  cp   3344.6  cp/reg 3.35  auto stock=reg gb10-fix=reg
+seqs=4 HQK= 4 HV= 8 T/seq= 16384  regular   2284.6  cp   5388.4  cp/reg 2.36  auto stock=reg gb10-fix=reg

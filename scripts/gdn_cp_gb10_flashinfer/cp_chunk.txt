@@ -1,0 +1,8 @@
+HQK=4 HV=8 T=  2048 auto(CP) stock   284.6/  283.5  gb10-fix   282.3/  281.4 us
+HQK=4 HV=8 T=  4096 auto(CP) stock   406.2/  406.2  gb10-fix   408.2/  407.4 us
+HQK=4 HV=8 T=  8192 auto(CP) stock   642.4/  643.2  gb10-fix   647.3/  644.8 us
+HQK=4 HV=8 T= 16384 auto(CP) stock  1324.6/ 1320.1  gb10-fix  1318.5/ 1320.5 us
+HQK=8 HV=8 T=  2048 auto(CP) stock   297.5/  297.7  gb10-fix   298.0/  297.9 us
+HQK=8 HV=8 T=  4096 auto(CP) stock   454.1/  452.1  gb10-fix   453.9/  452.4 us
+HQK=8 HV=8 T=  8192 auto(CP) stock   867.9/  872.7  gb10-fix   872.0/  868.4 us
+HQK=8 HV=8 T= 16384 auto(CP) stock  1651.1/ 1651.7  gb10-fix  1659.1/ 1652.9 us
