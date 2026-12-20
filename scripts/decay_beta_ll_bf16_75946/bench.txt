@@ -1,0 +1,72 @@
+== pr
+N= 24 M= 1 cublas   3.03 us  ll   1.39 us  x2.18  maxerr cublas 3.60e-03 ll 3.60e-03
+N= 24 M= 2 cublas  15.85 us  ll   1.45 us  x10.92  maxerr cublas 3.68e-03 ll 3.68e-03
+N= 24 M= 3 cublas  15.85 us  ll   1.64 us  x9.68  maxerr cublas 5.89e-03 ll 5.89e-03
+N= 24 M= 4 cublas  15.85 us  ll   1.60 us  x9.92  maxerr cublas 7.39e-03 ll 7.39e-03
+N= 24 M= 5 cublas  15.69 us  ll   5.85 us  x2.68  maxerr cublas 7.39e-03 ll 7.39e-03
+N= 24 M= 8 cublas  15.82 us  ll   5.98 us  x2.65  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 24 M=16 cublas  16.62 us  ll   6.07 us  x2.74  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 24 M=32 cublas   3.56 us  ll   6.15 us  x0.58  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 96 M= 1 cublas   3.34 us  ll   2.17 us  x1.54  maxerr cublas 6.48e-03 ll 6.48e-03
+N= 96 M= 2 cublas  16.01 us  ll   2.24 us  x7.14  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 96 M= 3 cublas  16.01 us  ll   2.29 us  x6.99  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 96 M= 4 cublas  15.98 us  ll   2.42 us  x6.61  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 96 M= 5 cublas  16.01 us  ll   6.62 us  x2.42  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 96 M= 8 cublas   4.84 us  ll   6.84 us  x0.71  maxerr cublas 1.03e-02 ll 7.77e-03
+N= 96 M=16 cublas   5.25 us  ll   7.01 us  x0.75  maxerr cublas 1.18e-02 ll 7.80e-03
+N= 96 M=32 cublas   5.35 us  ll  13.88 us  x0.38  maxerr cublas 7.80e-03 ll 7.80e-03
+sum cublas 185.06 us  ll 73.60 us  x2.51
+== plus75503
+N= 24 M= 1 cublas   3.04 us  ll   1.39 us  x2.19  maxerr cublas 3.60e-03 ll 3.60e-03
+N= 24 M= 2 cublas  15.80 us  ll   1.56 us  x10.15  maxerr cublas 3.68e-03 ll 3.68e-03
+N= 24 M= 3 cublas  15.76 us  ll   1.47 us  x10.70  maxerr cublas 5.89e-03 ll 5.89e-03
+N= 24 M= 4 cublas  15.89 us  ll   1.73 us  x9.19  maxerr cublas 7.39e-03 ll 7.39e-03
+N= 24 M= 5 cublas  15.82 us  ll   2.92 us  x5.41  maxerr cublas 7.39e-03 ll 7.39e-03
+N= 24 M= 8 cublas  15.82 us  ll   3.18 us  x4.97  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 24 M=16 cublas  16.63 us  ll   3.57 us  x4.66  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 24 M=32 cublas   3.56 us  ll   3.58 us  x0.99  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 96 M= 1 cublas   3.36 us  ll   2.21 us  x1.52  maxerr cublas 6.48e-03 ll 6.48e-03
+N= 96 M= 2 cublas  15.98 us  ll   2.25 us  x7.11  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 96 M= 3 cublas  16.01 us  ll   2.33 us  x6.87  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 96 M= 4 cublas  16.01 us  ll   2.41 us  x6.63  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 96 M= 5 cublas  16.01 us  ll   3.10 us  x5.16  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 96 M= 8 cublas   4.87 us  ll   3.26 us  x1.49  maxerr cublas 1.03e-02 ll 7.77e-03
+N= 96 M=16 cublas   5.25 us  ll   3.65 us  x1.44  maxerr cublas 1.18e-02 ll 7.80e-03
+N= 96 M=32 cublas   5.37 us  ll   3.52 us  x1.52  maxerr cublas 7.80e-03 ll 7.80e-03
+sum cublas 185.18 us  ll 42.15 us  x4.39
+== plus75503
+N= 24 M= 1 cublas   3.03 us  ll   1.39 us  x2.18  maxerr cublas 3.60e-03 ll 3.60e-03
+N= 24 M= 2 cublas  15.85 us  ll   1.55 us  x10.21  maxerr cublas 3.68e-03 ll 3.68e-03
+N= 24 M= 3 cublas  15.81 us  ll   1.50 us  x10.54  maxerr cublas 5.89e-03 ll 5.89e-03
+N= 24 M= 4 cublas  15.88 us  ll   1.72 us  x9.24  maxerr cublas 7.39e-03 ll 7.39e-03
+N= 24 M= 5 cublas  15.86 us  ll   2.91 us  x5.44  maxerr cublas 7.39e-03 ll 7.39e-03
+N= 24 M= 8 cublas  15.90 us  ll   3.15 us  x5.05  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 24 M=16 cublas  16.63 us  ll   3.56 us  x4.67  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 24 M=32 cublas   3.58 us  ll   3.58 us  x1.00  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 96 M= 1 cublas   3.35 us  ll   2.20 us  x1.52  maxerr cublas 6.48e-03 ll 6.48e-03
+N= 96 M= 2 cublas  16.02 us  ll   2.22 us  x7.23  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 96 M= 3 cublas  16.02 us  ll   2.29 us  x6.99  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 96 M= 4 cublas  16.03 us  ll   2.45 us  x6.53  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 96 M= 5 cublas  16.02 us  ll   3.10 us  x5.16  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 96 M= 8 cublas   4.87 us  ll   3.28 us  x1.48  maxerr cublas 1.03e-02 ll 7.77e-03
+N= 96 M=16 cublas   5.24 us  ll   3.60 us  x1.45  maxerr cublas 1.18e-02 ll 7.80e-03
+N= 96 M=32 cublas   5.35 us  ll   3.53 us  x1.52  maxerr cublas 7.80e-03 ll 7.80e-03
+sum cublas 185.42 us  ll 42.04 us  x4.41
+== pr
+N= 24 M= 1 cublas   3.04 us  ll   1.35 us  x2.25  maxerr cublas 3.60e-03 ll 3.60e-03
+N= 24 M= 2 cublas  15.85 us  ll   1.55 us  x10.22  maxerr cublas 3.68e-03 ll 3.68e-03
+N= 24 M= 3 cublas  15.81 us  ll   1.51 us  x10.44  maxerr cublas 5.89e-03 ll 5.89e-03
+N= 24 M= 4 cublas  15.86 us  ll   1.59 us  x9.95  maxerr cublas 7.39e-03 ll 7.39e-03
+N= 24 M= 5 cublas  15.92 us  ll   5.97 us  x2.67  maxerr cublas 7.39e-03 ll 7.39e-03
+N= 24 M= 8 cublas  16.05 us  ll   6.02 us  x2.67  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 24 M=16 cublas  16.67 us  ll   6.07 us  x2.75  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 24 M=32 cublas   3.56 us  ll   6.10 us  x0.58  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 96 M= 1 cublas   3.37 us  ll   2.21 us  x1.53  maxerr cublas 6.48e-03 ll 6.48e-03
+N= 96 M= 2 cublas  16.01 us  ll   2.25 us  x7.12  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 96 M= 3 cublas  15.89 us  ll   2.17 us  x7.32  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 96 M= 4 cublas  15.88 us  ll   2.28 us  x6.95  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 96 M= 5 cublas  16.01 us  ll   6.59 us  x2.43  maxerr cublas 7.77e-03 ll 7.77e-03
+N= 96 M= 8 cublas   4.84 us  ll   7.00 us  x0.69  maxerr cublas 1.03e-02 ll 7.77e-03
+N= 96 M=16 cublas   5.24 us  ll   7.12 us  x0.74  maxerr cublas 1.18e-02 ll 7.80e-03
+N= 96 M=32 cublas   5.38 us  ll  13.89 us  x0.39  maxerr cublas 7.80e-03 ll 7.80e-03
+sum cublas 185.39 us  ll 73.69 us  x2.52
