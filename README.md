@@ -13,6 +13,7 @@ caps on.
 
 | PR / issue | What | On GB10 |
 |---|---|---|
+| [#75930](https://github.com/vllm-project/vllm/pull/75930) | QuACK Walsh-Hadamard kernel for linear input rotation | probe takes 32-16384; 32768 needs 196608 B smem vs 101376 on sm_121a, so the 16384 cap holds. QuACK 2.6-12.5x over the fp32 matmul path, sum 32674 -> 5611 us, same error. Script: `scripts/hadamard_quack_75930/` |
 | [#75946](https://github.com/vllm-project/vllm/pull/75946#issuecomment-7890519128) | Mistral 5 `w_decay_beta` decode GEMM to ll_bf16 on SM12x | M<=4 1.5-10.9x over cuBLAS. M>=5 with (6,4) slower than cuBLAS at N=96 M 8-32 (13.88 vs 5.35 us at M=32); with #75503 (2,4) every cell >= cuBLAS. Sum 185.1 / 73.6 / 42.1 us. Script: `scripts/decay_beta_ll_bf16_75946/` |
 | [#75723](https://github.com/vllm-project/vllm/pull/75723#issuecomment-7876854646) | Inkling 2 SM12x ll GEMM test: fp64 bound at both shapes | 16/16 pass main and PR. Worst error over rounding 7.88e-4 (6552x2304), 1.14e-5 (131x130), same as SM120, so 2e-3 holds. `torch.mm` matches the kernel only at 2-104 rows here. Script: `scripts/ll_gemm_test_75723/` |
 | [#75503](https://github.com/vllm-project/vllm/pull/75503#issuecomment-7870773284) | ll_bf16 router GEMM split-K (6,4) -> (2,4) on SM12x | sum over 8 shapes x 7 M: cuBLAS 525.7 µs, (6,4) 709.9, (2,4) 303.9. (2,4) holds on 48 SMs; only loses at M=32, K>=6144, N=256 (~3-6%). Script: `scripts/ll_bf16_router_75503/` |
