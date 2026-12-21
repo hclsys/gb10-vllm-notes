@@ -1,0 +1,26 @@
+== tests/fusion/test_quant_activation_contract.py
+
+tests/fusion/test_quant_activation_contract.py::test_humming_prequantized_nd_input_matches_unfused[mxfp8]
+tests/fusion/test_quant_activation_contract.py::test_humming_prequantized_nd_input_matches_unfused[mxfp8]
+  <venv>/site-packages/flashinfer/gdn_kernels/blackwell/gated_delta_net_cp_prefill.py:55: DeprecationWarning: cutlass.utils.TensorMapUpdateMode is deprecated; use cutlass.tensor_utils.TensorMapUpdateMode instead. It will be removed in a future release.
+    from cutlass.utils import TensorMapManager, TensorMapUpdateMode
+
+tests/fusion/test_quant_activation_contract.py::test_humming_prequantized_nd_input_matches_unfused[mxfp8]
+  <venv>/site-packages/flashinfer/cute_dsl/availability.py:136: DeprecationWarning: Arch from arch.py is deprecated. Use Arch from enums.py instead.
+    from cutlass.base_dsl.arch import Arch
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+14 passed, 1 skipped, 49 warnings in 16.81s
+== tests/models/qwen3_5/test_gemma_add_rms_norm_quant.py
+    smem = cutlass.utils.SmemAllocator()
+
+tests/models/qwen3_5/test_gemma_add_rms_norm_quant.py::test_gemma_add_rms_norm_quant_matches_chain[False-fp8-1-5120]
+tests/models/qwen3_5/test_gemma_add_rms_norm_quant.py::test_gemma_add_rms_norm_quant_matches_chain[False-fp8-1-2112]
+tests/models/qwen3_5/test_gemma_add_rms_norm_quant.py::test_gemma_add_rms_norm_group128_quant_matches_chain[False-1-2048]
+tests/models/qwen3_5/test_gemma_add_rms_norm_quant.py::test_gemma_add_rms_norm_group128_quant_matches_chain[False-1-4096]
+tests/models/qwen3_5/test_gemma_add_rms_norm_quant.py::test_qwen3_5_rms_norm_batch_invariant[False-flashinfer-1024]
+  <venv>/site-packages/flashinfer/norm/kernels/rmsnorm.py:267: DeprecationWarning: cutlass.utils.smem_allocator.SmemAllocator is deprecated; use cutlass.memory.SmemAllocator instead. It will be removed in a future release.
+    smem = cutlass.utils.SmemAllocator()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+221 passed, 24 skipped, 59 warnings in 93.56s (0:01:33)
