@@ -13,6 +13,7 @@ caps on.
 
 | PR / issue | What | On GB10 |
 |---|---|---|
+| [#75970](https://github.com/vllm-project/vllm/pull/75970#issuecomment-7919432130) | DSv4.1 indexer: native next_n paged MQA logits vs flattened | 48 cells bit-exact. Sum 16495 -> 9477 us hot, 19784 -> 11680 cold, up to 4.2x at next_n 4/5/8. next_n=3 weak: 16 x 16k H32 164 -> 310 us (0.52x, 3 runs), L2 reuse alignment on 48 SMs. Script: `scripts/indexer_native_next_n_75970/` |
 | [#75930](https://github.com/vllm-project/vllm/pull/75930#issuecomment-7891432294) | QuACK Walsh-Hadamard kernel for linear input rotation | probe takes 32-16384; 32768 needs 196608 B smem vs 101376 on sm_121a, so the 16384 cap holds. QuACK 2.6-12.5x over the fp32 matmul path, sum 32674 -> 5611 us, same error. Script: `scripts/hadamard_quack_75930/` |
 | [#75946](https://github.com/vllm-project/vllm/pull/75946#issuecomment-7890519128) | Mistral 5 `w_decay_beta` decode GEMM to ll_bf16 on SM12x | M<=4 1.5-10.9x over cuBLAS. M>=5 with (6,4) slower than cuBLAS at N=96 M 8-32 (13.88 vs 5.35 us at M=32); with #75503 (2,4) every cell >= cuBLAS. Sum 185.1 / 73.6 / 42.1 us. Script: `scripts/decay_beta_ll_bf16_75946/` |
 | [#75723](https://github.com/vllm-project/vllm/pull/75723#issuecomment-7876854646) | Inkling 2 SM12x ll GEMM test: fp64 bound at both shapes | 16/16 pass main and PR. Worst error over rounding 7.88e-4 (6552x2304), 1.14e-5 (131x130), same as SM120, so 2e-3 holds. `torch.mm` matches the kernel only at 2-104 rows here. Script: `scripts/ll_gemm_test_75723/` |
