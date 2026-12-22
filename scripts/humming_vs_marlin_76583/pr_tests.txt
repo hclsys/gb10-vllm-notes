@@ -1,0 +1,2 @@
+FAILED tests/kernels/quantization/test_mxfp8_kernel_selection.py::test_mxfp8_weight_only_emulation_fallback
+1 failed, 465 passed, 72 skipped, 34 warnings in 205.23s (0:03:25)
