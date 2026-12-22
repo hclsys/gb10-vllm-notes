@@ -1,0 +1,50 @@
+2.14.0+cu130 13.0 NVIDIA GB10 (12, 1) cublasLt 13000
+0.5B N=1152 K=896 M=1: reduced max_err=1.00 corr=0.877 | off max_err=1.00 corr=0.877 
+0.5B N=1152 K=896 M=8: reduced max_err=1.00 corr=0.865 | off max_err=1.00 corr=0.865 
+0.5B N=1152 K=896 M=16: reduced max_err=1.00 corr=0.864 | off max_err=1.00 corr=0.864 
+0.5B N=1152 K=896 M=32: reduced max_err=2.89 corr=0.624 | off max_err=1.00 corr=0.865 BAD
+0.5B N=1152 K=896 M=47: reduced max_err=2.85 corr=0.618 | off max_err=1.00 corr=0.862 BAD
+0.5B N=1152 K=896 M=64: reduced max_err=2.94 corr=0.623 | off max_err=1.00 corr=0.864 BAD
+0.5B N=1152 K=896 M=96: reduced max_err=1.00 corr=0.864 | off max_err=1.00 corr=0.864 
+0.5B N=1152 K=896 M=122: reduced max_err=1.00 corr=0.865 | off max_err=1.00 corr=0.865 
+0.5B N=1152 K=896 M=130: reduced max_err=4.45 corr=0.424 | off max_err=1.00 corr=0.863 BAD
+0.5B N=1152 K=896 M=160: reduced max_err=3.94 corr=0.420 | off max_err=1.00 corr=0.864 BAD
+0.5B N=1152 K=896 M=256: reduced max_err=1.01 corr=0.864 | off max_err=1.00 corr=0.864 
+0.5B N=1152 K=896 M=1024: reduced max_err=1.00 corr=0.864 | off max_err=1.00 corr=0.864 
+1.5B N=2048 K=1536 M=1: reduced max_err=1.00 corr=0.870 | off max_err=1.00 corr=0.870 
+1.5B N=2048 K=1536 M=8: reduced max_err=1.00 corr=0.860 | off max_err=1.00 corr=0.860 
+1.5B N=2048 K=1536 M=16: reduced max_err=1.00 corr=0.863 | off max_err=1.00 corr=0.863 
+1.5B N=2048 K=1536 M=32: reduced max_err=2.88 corr=0.620 | off max_err=1.00 corr=0.865 BAD
+1.5B N=2048 K=1536 M=47: reduced max_err=1.00 corr=0.865 | off max_err=1.00 corr=0.865 
+1.5B N=2048 K=1536 M=64: reduced max_err=1.00 corr=0.864 | off max_err=1.00 corr=0.864 
+1.5B N=2048 K=1536 M=96: reduced max_err=4.10 corr=0.416 | off max_err=1.00 corr=0.864 BAD
+1.5B N=2048 K=1536 M=122: reduced max_err=1.00 corr=0.864 | off max_err=1.00 corr=0.864 
+1.5B N=2048 K=1536 M=130: reduced max_err=1.00 corr=0.865 | off max_err=1.00 corr=0.865 
+1.5B N=2048 K=1536 M=160: reduced max_err=1.00 corr=0.865 | off max_err=1.00 corr=0.865 
+1.5B N=2048 K=1536 M=256: reduced max_err=1.00 corr=0.864 | off max_err=1.00 corr=0.864 
+1.5B N=2048 K=1536 M=1024: reduced max_err=1.00 corr=0.864 | off max_err=1.00 corr=0.864 
+3B N=2560 K=2048 M=1: reduced max_err=1.00 corr=0.863 | off max_err=1.00 corr=0.863 
+3B N=2560 K=2048 M=8: reduced max_err=1.00 corr=0.866 | off max_err=1.00 corr=0.866 
+3B N=2560 K=2048 M=16: reduced max_err=1.00 corr=0.864 | off max_err=1.00 corr=0.864 
+3B N=2560 K=2048 M=32: reduced max_err=2.96 corr=0.618 | off max_err=1.00 corr=0.864 BAD
+3B N=2560 K=2048 M=47: reduced max_err=5.04 corr=0.222 | off max_err=1.00 corr=0.865 BAD
+3B N=2560 K=2048 M=64: reduced max_err=4.44 corr=0.218 | off max_err=1.00 corr=0.863 BAD
+3B N=2560 K=2048 M=96: reduced max_err=2.94 corr=0.616 | off max_err=1.00 corr=0.864 BAD
+3B N=2560 K=2048 M=122: reduced max_err=1.00 corr=0.864 | off max_err=1.00 corr=0.864 
+3B N=2560 K=2048 M=130: reduced max_err=1.00 corr=0.864 | off max_err=1.00 corr=0.864 
+3B N=2560 K=2048 M=160: reduced max_err=1.00 corr=0.864 | off max_err=1.00 corr=0.864 
+3B N=2560 K=2048 M=256: reduced max_err=1.00 corr=0.863 | off max_err=1.00 corr=0.863 
+3B N=2560 K=2048 M=1024: reduced max_err=1.00 corr=0.864 | off max_err=1.00 corr=0.864 
+7B N=4608 K=3584 M=1: reduced max_err=1.00 corr=0.860 | off max_err=1.00 corr=0.860 
+7B N=4608 K=3584 M=8: reduced max_err=1.00 corr=0.861 | off max_err=1.00 corr=0.861 
+7B N=4608 K=3584 M=16: reduced max_err=1.00 corr=0.865 | off max_err=1.00 corr=0.865 
+7B N=4608 K=3584 M=32: reduced max_err=4.26 corr=0.217 | off max_err=1.00 corr=0.864 BAD
+7B N=4608 K=3584 M=47: reduced max_err=2.89 corr=0.617 | off max_err=1.00 corr=0.864 BAD
+7B N=4608 K=3584 M=64: reduced max_err=2.95 corr=0.616 | off max_err=1.00 corr=0.864 BAD
+7B N=4608 K=3584 M=96: reduced max_err=1.00 corr=0.864 | off max_err=1.00 corr=0.864 
+7B N=4608 K=3584 M=122: reduced max_err=1.00 corr=0.864 | off max_err=1.00 corr=0.864 
+7B N=4608 K=3584 M=130: reduced max_err=1.00 corr=0.865 | off max_err=1.00 corr=0.865 
+7B N=4608 K=3584 M=160: reduced max_err=1.00 corr=0.863 | off max_err=1.00 corr=0.863 
+7B N=4608 K=3584 M=256: reduced max_err=1.00 corr=0.864 | off max_err=1.00 corr=0.864 
+7B N=4608 K=3584 M=1024: reduced max_err=1.00 corr=0.864 | off max_err=1.00 corr=0.864 
+bad 14/48
