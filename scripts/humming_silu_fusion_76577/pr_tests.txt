@@ -5,3 +5,10 @@
 6 passed, 9 deselected, 49 warnings in 6.01s
 == tests/kernels/test_fused_quant_activation.py
 177 passed, 14 skipped in 57.28s
+== head 10e1ca780e
+== tests/compile/passes/test_silu_mul_quant_manual_fusion.py
+52 passed, 51 warnings in 50.73s
+== tests/fusion/test_quant_activation_contract.py
+31 passed, 1 skipped, 49 warnings in 24.43s
+== tests/kernels/test_fused_quant_activation.py
+177 passed, 14 skipped in 53.49s
