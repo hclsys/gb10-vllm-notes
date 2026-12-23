@@ -9,3 +9,8 @@ PR `d0b21ef3c5` vs merge base `714ca9c79e`, plus a one-line variant (`plan.tile 
 - `dump_out.py`: saves outputs at M 1024 and 8192 for a cross-tree diff.
 
 Result: tile 128 (M 1024-4096) 1.73-2.09x, other tiles flat. Tile 256 native adds 2.17-2.23x at M 6144-16384.
+
+## Head 949d760057 (native for tile >= 32)
+
+- `h949_run1..4_*.txt`: A/B/B/A base / PR / PR / base, `BENCH_MS=1,8,16,129,256,384,512,768,1024,4096,6144`.
+- tile 32: 0.98-1.11x (M 129 lowest, inside drift), tile 64: 1.06-1.18x, tile 128: 1.78-2.11x, tile 256: 2.21-2.22x.
