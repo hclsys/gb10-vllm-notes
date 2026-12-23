@@ -19,4 +19,4 @@ Result: tile 128 (M 1024-4096) 1.73-2.09x, other tiles flat. Tile 256 native add
 
 - `h989_run1..4_*.txt`: A/B/B/A base / PR / PR / base, `BENCH_MS=1,4,8,9,16,129,256,512,1024,4096,8192`.
 - tile <= 32: 0.99-1.03x (flat, inside drift), tile 64: 1.07-1.09x, tile 128: 1.80-2.12x, M 8192: 2.23x.
-- `test_moe_src989.txt`: 108 passed, 1 failed (`[200-nvfp4]` routing test, also fails on base and main on GB10).
+- `test_moe_src989.txt`: 109 passed, 11 skipped (fresh `TRITON_CACHE_DIR`; an earlier `[200-nvfp4]` failure was a stale local Triton cache, not the PR).
