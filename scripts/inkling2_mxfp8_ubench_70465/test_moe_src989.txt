@@ -1,0 +1,147 @@
+...................................................ssss...............F. [ 60%]
+.................ss....ss.....ss...............s                         [100%]
+=================================== FAILURES ===================================
+___________ test_routing_quantizes_tokens_into_their_rows[200-nvfp4] ___________
+
+dist_init = None, fmt = 'nvfp4', tokens = 200
+
+    @pytest.mark.parametrize("fmt", FORMATS)
+    @pytest.mark.parametrize("tokens", [5, 200, 2100])
+    def test_routing_quantizes_tokens_into_their_rows(dist_init, fmt: str, tokens: int):
+        """Covers the fused (few tokens) and the scatter routing (single-warp
+        NVFP4 rows for many tokens): each routed
+        (token, slot) row holds its token quantized bitwise like `nvfp4_quantize`
+        / `mxfp8_quantize`, and (NVFP4) the gate/up output scale of its
+        expert."""
+        moe = _build_moe(fmt, _random_moe_weights(fmt))
+        x = torch.randn(tokens, 512, device="cuda").bfloat16()
+        plan = moe.experts.plan(tokens)
+        if _is_rocm and fmt == "nvfp4":
+            # ROCm quantizes each NVFP4 token once (`nvfp4_quantize`, covered by
+            # its own tests); the gate/up GEMM gathers the token of each row.
+            (src2dst, _, _, tiles), quantized = _route(moe, x, plan)
+            assert quantized is None
+            routed = src2dst >= 0
+            rows = src2dst[routed].long()
+            token = torch.arange(src2dst.numel(), device="cuda")[routed] // 8
+            experts = moe.experts
+            _, _, amax = nvfp4_quantize(x)
+            assert nvfp4_bmm is not None
+            row_index, row_scale = nvfp4_bmm.layout_rows(
+                src2dst, amax, tiles, *experts.scales("w13"), 8, plan
+            )
+            assert torch.equal(row_index[rows].long(), token)
+            w_amax = experts.w13_weight_amax[tiles[rows // plan.tile].long()]
+            denominator = experts.w13_weight_outer_scale_denominator.item()
+            ref_row_scales = (amax[token] * w_amax) * (1.0 / (1536.0 * denominator))
+            torch.testing.assert_close(row_scale[rows], ref_row_scales, atol=0, rtol=0)
+            return
+        (src2dst, _, _, tiles), (values, scales, *row_scales) = _route(moe, x, plan)
+        routed = src2dst >= 0
+        rows = src2dst[routed].long()
+        token = torch.arange(src2dst.numel(), device="cuda")[routed] // 8
+        if fmt == "nvfp4":
+            ref_values, ref_scales, amax = nvfp4_quantize(x)
+            experts = moe.experts
+            w_amax = experts.w13_weight_amax[tiles[rows // plan.tile].long()]
+            denominator = experts.w13_weight_outer_scale_denominator.item()
+            ref_row_scales = (amax[token] * w_amax) * (1.0 / (1536.0 * denominator))
+            torch.testing.assert_close(row_scales[0][rows], ref_row_scales, atol=0, rtol=0)
+        else:
+            ref_values, ref_scales = mxfp8_quantize(x)
+>       assert torch.equal(
+            values[rows].view(torch.uint8), ref_values[token].view(torch.uint8)
+        )
+E       AssertionError: assert False
+E        +  where False = <built-in method equal of type object at 0xee59dbecde98>(tensor([[152, 195, 100,  ..., 208,  94,  20],\n        [152, 195, 100,  ..., 208,  94,  20],\n        [152, 195, 100,  ....6, 197,  ...,   1, 163, 190],\n        [245, 116, 197,  ...,   1, 163, 190]], device='cuda:0',\n       dtype=torch.uint8), tensor([[152, 195, 100,  ..., 208,  94,  20],\n        [152, 195, 100,  ..., 208,  94,  20],\n        [152, 195, 100,  ....6, 197,  ...,   1, 163, 190],\n        [245, 116, 197,  ...,   1, 163, 190]], device='cuda:0',\n       dtype=torch.uint8))
+E        +    where <built-in method equal of type object at 0xee59dbecde98> = torch.equal
+E        +    and   tensor([[152, 195, 100,  ..., 208,  94,  20],\n        [152, 195, 100,  ..., 208,  94,  20],\n        [152, 195, 100,  ....6, 197,  ...,   1, 163, 190],\n        [245, 116, 197,  ...,   1, 163, 190]], device='cuda:0',\n       dtype=torch.uint8) = <built-in method view of Tensor object at 0xee56dc533b10>(torch.uint8)
+E        +      where <built-in method view of Tensor object at 0xee56dc533b10> = tensor([[152, 195, 100,  ..., 208,  94,  20],\n        [152, 195, 100,  ..., 208,  94,  20],\n        [152, 195, 100,  ....6, 197,  ...,   1, 163, 190],\n        [245, 116, 197,  ...,   1, 163, 190]], device='cuda:0',\n       dtype=torch.uint8).view
+E        +      and   torch.uint8 = torch.uint8
+E        +    and   tensor([[152, 195, 100,  ..., 208,  94,  20],\n        [152, 195, 100,  ..., 208,  94,  20],\n        [152, 195, 100,  ....6, 197,  ...,   1, 163, 190],\n        [245, 116, 197,  ...,   1, 163, 190]], device='cuda:0',\n       dtype=torch.uint8) = <built-in method view of Tensor object at 0xee56dc533c00>(torch.uint8)
+E        +      where <built-in method view of Tensor object at 0xee56dc533c00> = tensor([[152, 195, 100,  ..., 208,  94,  20],\n        [152, 195, 100,  ..., 208,  94,  20],\n        [152, 195, 100,  ....6, 197,  ...,   1, 163, 190],\n        [245, 116, 197,  ...,   1, 163, 190]], device='cuda:0',\n       dtype=torch.uint8).view
+E        +      and   torch.uint8 = torch.uint8
+
+tests/models/inkling2/test_moe.py:613: AssertionError
+=============================== warnings summary ===============================
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+  ~/code/gb10_bi_sweep/261107_0746_vllm_nightly_env_ff05baf8b/venv/lib/python3.12/site-packages/flashinfer/fused_moe/cute_dsl/blackwell/blockscaled_contiguous_gather_grouped_gemm_act_fusion.py:3459: DeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+    c_layout: utils.LayoutEnum,
+
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+  ~/code/gb10_bi_sweep/261107_0746_vllm_nightly_env_ff05baf8b/venv/lib/python3.12/site-packages/flashinfer/fused_moe/cute_dsl/blackwell/moe_w4a16_kernel.py:2639: DeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+    c_layout: utils.LayoutEnum,
+
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+  ~/code/gb10_bi_sweep/261107_0746_vllm_nightly_env_ff05baf8b/venv/lib/python3.12/site-packages/flashinfer/fused_moe/cute_dsl/hopper/utils.py:29: DeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+    a_layout: utils.LayoutEnum,
+
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+  ~/code/gb10_bi_sweep/261107_0746_vllm_nightly_env_ff05baf8b/venv/lib/python3.12/site-packages/flashinfer/fused_moe/cute_dsl/hopper/utils.py:31: DeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+    b_layout: utils.LayoutEnum,
+
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+  ~/code/gb10_bi_sweep/261107_0746_vllm_nightly_env_ff05baf8b/venv/lib/python3.12/site-packages/flashinfer/fused_moe/cute_dsl/hopper/utils.py:34: DeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+    c_layout: utils.LayoutEnum,
+
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+  ~/code/gb10_bi_sweep/261107_0746_vllm_nightly_env_ff05baf8b/venv/lib/python3.12/site-packages/flashinfer/fused_moe/cute_dsl/hopper/contiguous_grouped_gemm_finalize_fusion.py:968: DeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+    a_layout: utils.LayoutEnum,
+
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+  ~/code/gb10_bi_sweep/261107_0746_vllm_nightly_env_ff05baf8b/venv/lib/python3.12/site-packages/flashinfer/fused_moe/cute_dsl/hopper/contiguous_grouped_gemm_finalize_fusion.py:970: DeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+    b_layout: utils.LayoutEnum,
+
+tests/models/inkling2/test_moe.py: 24 warnings
+  ~/code/gb10_bi_sweep/261107_0746_vllm_nightly_env_ff05baf8b/venv/lib/python3.12/site-packages/flashinfer/fused_moe/cute_dsl/blackwell_sm12x/_moe_utils/moe_kernel_builder.py:316: DeprecationWarning: cutlass.utils.smem_allocator.SmemAllocator.capacity_in_bytes is deprecated; use cutlass.memory.SmemAllocator.capacity_in_bytes instead. It will be removed in a future release.
+    capacity = cutlass.utils.SmemAllocator.capacity_in_bytes() - cls.MBAR_RESERVE
+
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+  ~/code/gb10_bi_sweep/261107_0746_vllm_nightly_env_ff05baf8b/venv/lib/python3.12/site-packages/flashinfer/fused_moe/cute_dsl/blackwell_sm12x/_moe_utils/moe_epilogue.py:319: DeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+    cutlass.utils.LayoutEnum.COL_MAJOR, out_dtype, tile[0]
+
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+  ~/code/gb10_bi_sweep/261107_0746_vllm_nightly_env_ff05baf8b/venv/lib/python3.12/site-packages/flashinfer/gemm/kernels/grouped_gemm_masked_blackwell.py:427: DeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+    epi_layout: utils.LayoutEnum,
+
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+  ~/code/gb10_bi_sweep/261107_0746_vllm_nightly_env_ff05baf8b/venv/lib/python3.12/site-packages/flashinfer/gemm/kernels/grouped_gemm_masked_blackwell.py:2391: DeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+    c_layout: utils.LayoutEnum,
+
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+  ~/code/gb10_bi_sweep/261107_0746_vllm_nightly_env_ff05baf8b/venv/lib/python3.12/site-packages/flashinfer/gemm/kernels/cute_dsl/low_latency_blockscaled_gemm.py:103: DeprecationWarning: cutlass.utils.smem_allocator.get_smem_capacity_in_bytes is deprecated; use cutlass.memory.get_smem_capacity_in_bytes instead. It will be removed in a future release.
+    _SMEM_CAPACITY_BYTES = cutlass.utils.get_smem_capacity_in_bytes("sm_100")
+
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+  ~/code/gb10_bi_sweep/261107_0746_vllm_nightly_env_ff05baf8b/venv/lib/python3.12/site-packages/flashinfer/gemm/kernels/grouped_gemm_masked_rubin.py:218: DeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+    c_layout: utils.LayoutEnum,
+
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+  ~/code/gb10_bi_sweep/261107_0746_vllm_nightly_env_ff05baf8b/venv/lib/python3.12/site-packages/flashinfer/gdn_kernels/blackwell/gated_delta_net_chunked.py:95: DeprecationWarning: cutlass.utils.TensorMapUpdateMode is deprecated; use cutlass.tensor_utils.TensorMapUpdateMode instead. It will be removed in a future release.
+    from cutlass.utils import TensorMapManager, TensorMapUpdateMode
+
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+  ~/code/gb10_bi_sweep/261107_0746_vllm_nightly_env_ff05baf8b/venv/lib/python3.12/site-packages/flashinfer/gdn_kernels/delta_rule_dsl/collective_store_tma.py:6: DeprecationWarning: cutlass.utils.tensormap_manager.TensorMapUpdateMode is deprecated; use cutlass.tensor_utils.TensorMapUpdateMode instead. It will be removed in a future release.
+    from cutlass.utils.tensormap_manager import TensorMapManager, TensorMapUpdateMode
+
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+  ~/code/gb10_bi_sweep/261107_0746_vllm_nightly_env_ff05baf8b/venv/lib/python3.12/site-packages/flashinfer/gdn_kernels/blackwell/gated_delta_net_cp_prefill.py:55: DeprecationWarning: cutlass.utils.TensorMapUpdateMode is deprecated; use cutlass.tensor_utils.TensorMapUpdateMode instead. It will be removed in a future release.
+    from cutlass.utils import TensorMapManager, TensorMapUpdateMode
+
+tests/models/inkling2/test_moe.py::test_shuffle_rows_matches_flashinfer
+  ~/code/gb10_bi_sweep/261107_0746_vllm_nightly_env_ff05baf8b/venv/lib/python3.12/site-packages/flashinfer/cute_dsl/availability.py:136: DeprecationWarning: Arch from arch.py is deprecated. Use Arch from enums.py instead.
+    from cutlass.base_dsl.arch import Arch
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/models/inkling2/test_moe.py::test_routing_quantizes_tokens_into_their_rows[200-nvfp4]
+1 failed, 108 passed, 11 skipped, 49 warnings in 93.45s (0:01:33)
