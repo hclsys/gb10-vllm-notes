@@ -60,6 +60,7 @@ caps on.
 | [#70266](https://github.com/vllm-project/vllm/issues/70266#issuecomment-7223013380) | prefix caching changes logprobs | reproduced on GB10 with plain text, every hit drifts |
 | [#70334](https://github.com/vllm-project/vllm/pull/70334#issuecomment-7222799708) | Inkling 2 SM120 MoE decode tiling | flat on GB10, bs8 +3% slower |
 | [#70556](https://github.com/vllm-project/vllm/pull/70556#issuecomment-7247924750) | SM120 DeepGEMM FP4 MoE padding | 160 tests pass, new regression test fails on base |
+| [#77305](https://github.com/vllm-project/vllm/pull/77305#issuecomment-8039853562) | fused MLP activation + input quant | NVFP4 MLP 1.10-1.12x, output same; no change on the default MXFP8 path |
 
 My merged vLLM PRs from this box: [#65783](https://github.com/vllm-project/vllm/pull/65783) (no cuDNN FP8 ViT attention on SM 12x), [#69021](https://github.com/vllm-project/vllm/pull/69021) (Inkling 2 TMA path on SM12x, 1.2-1.5x),
 [#57378](https://github.com/vllm-project/vllm/pull/57378) (NVML fallback on GB10), [#58149](https://github.com/vllm-project/vllm/pull/58149), [#58232](https://github.com/vllm-project/vllm/pull/58232), [#54048](https://github.com/vllm-project/vllm/pull/54048).
