@@ -1,0 +1,10 @@
+
+NVIDIA GB10 Inkling-2-Mini MoE nvfp4
+fmt,M,tile,us_per_layer
+nvfp4,769,128,3923.16
+nvfp4,1024,128,4905.61
+nvfp4,2048,128,9191.17
+nvfp4,3072,128,14129.20
+nvfp4,4096,128,18915.78
+.
+1 passed, 1 deselected in 216.91s (0:03:36)
