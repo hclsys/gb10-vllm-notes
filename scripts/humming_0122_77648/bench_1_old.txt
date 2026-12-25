@@ -1,0 +1,23 @@
+NVIDIA GB10 humming 0.1.21.post1
+case,K,N,M,us,rel_err
+fp8_block128,4096,4096,-,REFUSED,ValueError: register budget exceeded: accumulator 192 + single-buffer 40 = 232 must be < math-thread budget 232 - 8 (224)
+fp8_block128,4096,12288,-,REFUSED,ValueError: register budget exceeded: accumulator 192 + single-buffer 40 = 232 must be < math-thread budget 232 - 8 (224)
+fp8_block128,12288,4096,-,REFUSED,ValueError: register budget exceeded: accumulator 192 + single-buffer 40 = 232 must be < math-thread budget 232 - 8 (224)
+uint4_block128,4096,4096,1,37.9,0.1642
+uint4_block128,4096,4096,16,37.1,0.1611
+uint4_block128,4096,4096,64,44.5,0.1607
+uint4_block128,4096,4096,256,289.7,0.1611
+uint4_block128,4096,4096,1024,1926.6,0.1609
+uint4_block128,4096,4096,4096,7014.1,0.1610
+uint4_block128,4096,12288,1,103.8,0.1598
+uint4_block128,4096,12288,16,104.6,0.1614
+uint4_block128,4096,12288,64,111.2,0.1606
+uint4_block128,4096,12288,256,981.1,0.1607
+uint4_block128,4096,12288,1024,4894.6,0.1609
+uint4_block128,4096,12288,4096,17925.2,0.1609
+uint4_block128,12288,4096,1,104.0,0.1581
+uint4_block128,12288,4096,16,102.4,0.1609
+uint4_block128,12288,4096,64,116.7,0.1601
+uint4_block128,12288,4096,256,874.1,0.1608
+uint4_block128,12288,4096,1024,5425.4,0.1609
+uint4_block128,12288,4096,4096,20435.0,0.1609

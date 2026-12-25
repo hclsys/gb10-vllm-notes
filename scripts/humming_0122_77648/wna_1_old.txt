@@ -1,0 +1,44 @@
+
+NVIDIA GB10 int4_g128_sym
+scheme,K,N,M,marlin_us,humming_us,humming_speedup,kernels
+int4_g128_sym,4096,6144,1,54.69,54.99,0.995,MarlinLinearKernel/HummingLinearKernel x8
+int4_g128_sym,4096,6144,16,56.67,54.66,1.037,MarlinLinearKernel/HummingLinearKernel x8
+int4_g128_sym,4096,6144,64,66.71,75.58,0.883,MarlinLinearKernel/HummingLinearKernel x8
+int4_g128_sym,4096,6144,256,174.17,144.64,1.204,MarlinLinearKernel/HummingLinearKernel x8
+int4_g128_sym,4096,6144,1024,679.47,582.10,1.167,MarlinLinearKernel/HummingLinearKernel x8
+int4_g128_sym,12288,4096,1,109.31,113.11,0.966,MarlinLinearKernel/HummingLinearKernel x4
+int4_g128_sym,12288,4096,16,109.67,107.90,1.016,MarlinLinearKernel/HummingLinearKernel x4
+int4_g128_sym,12288,4096,64,127.80,122.07,1.047,MarlinLinearKernel/HummingLinearKernel x4
+int4_g128_sym,12288,4096,256,334.08,418.48,0.798,MarlinLinearKernel/HummingLinearKernel x4
+int4_g128_sym,12288,4096,1024,1317.81,1129.83,1.166,MarlinLinearKernel/HummingLinearKernel x4
+sum,int4_g128_sym,,,3030.4,2803.4,1.081
+.
+NVIDIA GB10 int4_g32_sym
+scheme,K,N,M,marlin_us,humming_us,humming_speedup,kernels
+int4_g32_sym,4096,6144,1,60.55,58.52,1.035,MarlinLinearKernel/HummingLinearKernel x8
+int4_g32_sym,4096,6144,16,61.29,58.56,1.047,MarlinLinearKernel/HummingLinearKernel x8
+int4_g32_sym,4096,6144,64,70.47,74.95,0.940,MarlinLinearKernel/HummingLinearKernel x8
+int4_g32_sym,4096,6144,256,174.02,145.13,1.199,MarlinLinearKernel/HummingLinearKernel x8
+int4_g32_sym,4096,6144,1024,676.51,583.74,1.159,MarlinLinearKernel/HummingLinearKernel x8
+int4_g32_sym,12288,4096,1,116.98,122.22,0.957,MarlinLinearKernel/HummingLinearKernel x4
+int4_g32_sym,12288,4096,16,118.88,116.25,1.023,MarlinLinearKernel/HummingLinearKernel x4
+int4_g32_sym,12288,4096,64,142.73,122.92,1.161,MarlinLinearKernel/HummingLinearKernel x4
+int4_g32_sym,12288,4096,256,331.27,313.15,1.058,MarlinLinearKernel/HummingLinearKernel x4
+int4_g32_sym,12288,4096,1024,1304.27,1151.04,1.133,MarlinLinearKernel/HummingLinearKernel x4
+sum,int4_g32_sym,,,3057.0,2746.5,1.113
+.
+NVIDIA GB10 int8_g128_sym
+scheme,K,N,M,marlin_us,humming_us,humming_speedup,kernels
+int8_g128_sym,4096,6144,1,105.41,102.77,1.026,MarlinLinearKernel/HummingLinearKernel x4
+int8_g128_sym,4096,6144,16,105.82,106.25,0.996,MarlinLinearKernel/HummingLinearKernel x4
+int8_g128_sym,4096,6144,64,126.06,110.98,1.136,MarlinLinearKernel/HummingLinearKernel x4
+int8_g128_sym,4096,6144,256,235.81,156.94,1.503,MarlinLinearKernel/HummingLinearKernel x4
+int8_g128_sym,4096,6144,1024,856.46,619.57,1.382,MarlinLinearKernel/HummingLinearKernel x4
+int8_g128_sym,12288,4096,1,211.57,207.80,1.018,MarlinLinearKernel/HummingLinearKernel x2
+int8_g128_sym,12288,4096,16,211.58,203.44,1.040,MarlinLinearKernel/HummingLinearKernel x2
+int8_g128_sym,12288,4096,64,233.59,217.01,1.076,MarlinLinearKernel/HummingLinearKernel x2
+int8_g128_sym,12288,4096,256,377.38,479.61,0.787,MarlinLinearKernel/HummingLinearKernel x2
+int8_g128_sym,12288,4096,1024,1472.26,1309.32,1.124,MarlinLinearKernel/HummingLinearKernel x2
+sum,int8_g128_sym,,,3935.9,3513.7,1.120
+.
+3 passed in 104.46s (0:01:44)
