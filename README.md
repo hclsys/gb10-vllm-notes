@@ -13,6 +13,8 @@ caps on.
 
 | PR / issue | What | On GB10 |
 |---|---|---|
+| [#77826](https://github.com/vllm-project/vllm/pull/77826#issuecomment-8071379112) | DSv4.1 mHC boundary kernel for SM12x, used up to 128 tokens | GB10 crossover is 32 tokens: T=32 native 1.36x cold; past 32 TileLang 1-6% faster cold, up to 1.6x warm at 128 |
+| [#77648](https://github.com/vllm-project/vllm/pull/77648#issuecomment-8071379527) | humming-kernels 0.1.21.post1 -> 0.1.22 | same unit tests. 128x128 block scales + FP8 inputs now run; uint4 M=256 2.7-3.5x, M 1024-4096 4.3-5.3x faster. WNA16 flat |
 | [#76583](https://github.com/vllm-project/vllm/pull/76583#issuecomment-8000705739) | Prefer Humming over Marlin for dense WNA16 linears | Humming sum 1.29-1.35x int4, 1.63-1.65x int8 (weights from DRAM). Small batch even. Losses at 12288x4096 M=256 (int4 g128 0.80x, int8 0.77x). Order-dependent selection test failure also on main. Script: `scripts/humming_vs_marlin_76583/` |
 | [#70465](https://github.com/vllm-project/vllm/pull/70465#issuecomment-8000683631) | Inkling 2 native MXFP8 experts on SM12x, every tile | Full Mini MoE layer, M 1-8192: flat up to M=256 (worst 0.99x, inside drift), 1.07-1.09x at 512, 1.80-2.23x at 1024-8192. test_moe 109 passed. Script: `scripts/inkling2_mxfp8_ubench_70465/` |
 | [#76894](https://github.com/vllm-project/vllm/pull/76894#issuecomment-7959234665) | bf16 F.linear + bias wrong on cuBLASLt 13 split-K (SM120 fix) | Same bug on GB10: 14/48 Qwen2.5 QKV cases bad by default, 0/48 with the flag off. Fix gates exact (12, 0), so GB10 is missed; family(120) covers both. Flag cost sum 1.01x. Script: `scripts/bf16_bias_splitk_76869/` |
@@ -71,6 +73,8 @@ My merged vLLM PRs from this box: [#65783](https://github.com/vllm-project/vllm/
 - `scripts/overlay.sh`: run a PR commit without building it (python from the commit, `.so` from a local build, rest from a nightly wheel)
 - `scripts/go.sh`: run `run.sh` with a 5 s temperature log and a 90 C kill switch
 - `scripts/prefix_cache_drift.py`: send each prompt twice, compare logprobs with prefix caching on vs off
+- `scripts/mhc_sm120_77826/`: TileLang vs native mHC boundary, kernel built alone (#77826)
+- `scripts/humming_0122_77648/`: humming 0.1.21.post1 vs 0.1.22, block scales + WNA16 (#77648)
 - `scripts/ttft_probe.py`: one request, `max_tokens=1`, whole-request time
 - `scripts/humming_nvfp4_w4a16/`: Marlin vs Humming vs CuTe-DSL prefill/decode probe for a W4A16 NVFP4 model (#65560, #70823)
 - `scripts/gemm_cutoff_69595/`: whole vs row-split FP8 / NVFP4 GEMM around the 16 MiB weight cutoff (#69595)
