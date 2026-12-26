@@ -13,6 +13,7 @@ caps on.
 
 | PR / issue | What | On GB10 |
 |---|---|---|
+| [#77912](https://github.com/vllm-project/vllm/pull/77912#issuecomment-8098087055) | FlashInfer drops the attention soft-cap (Gemma 2) | Real on SM12x: decode max err 0.23-1.16 on main (XQA), 0.001 with the PR. PR tests 30 passed. Decode not slower, SWA 4x faster. Script: `scripts/flashinfer_softcap_77912/` |
 | [#77826](https://github.com/vllm-project/vllm/pull/77826#issuecomment-8071379112) | DSv4.1 mHC boundary kernel for SM12x, used up to 128 tokens | GB10 crossover is 32 tokens: T=32 native 1.36x cold; past 32 TileLang 1-6% faster cold, up to 1.6x warm at 128 |
 | [#77648](https://github.com/vllm-project/vllm/pull/77648#issuecomment-8071379527) | humming-kernels 0.1.21.post1 -> 0.1.22 | same unit tests. 128x128 block scales + FP8 inputs now run; uint4 M=256 2.7-3.5x, M 1024-4096 4.3-5.3x faster. WNA16 flat |
 | [#76583](https://github.com/vllm-project/vllm/pull/76583#issuecomment-8000705739) | Prefer Humming over Marlin for dense WNA16 linears | Humming sum 1.29-1.35x int4, 1.63-1.65x int8 (weights from DRAM). Small batch even. Losses at 12288x4096 M=256 (int4 g128 0.80x, int8 0.77x). Order-dependent selection test failure also on main. Script: `scripts/humming_vs_marlin_76583/` |
