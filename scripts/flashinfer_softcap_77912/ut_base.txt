@@ -1,0 +1,1042 @@
+site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+.FFFF....FFFFFFFFFFFFFFF..FFFF                                           [100%]
+=================================== FAILURES ===================================
+_________ test_flashinfer_softcap_prefill_decode_parity[gemma2_cap50] __________
+
+config = namespace(model_config=namespace(dtype=torch.float16, max_model_len=256, get_num_attention_heads=<function config.<loc...(max_num_batched_tokens=256, max_num_seqs=2), speculative_config=None, num_speculative_tokens=0, diffusion_config=None)
+shape = (32, 16, 128), cap = 50.0, swa = None, cache_dtype = 'auto'
+
+    @pytest.mark.parametrize(
+        "shape,cap,swa,cache_dtype",
+        [
+            pytest.param((32, 16, 128), 50.0, None, "auto", id="gemma2_cap50"),
+            pytest.param((16, 8, 256), 50.0, 64, "auto", id="gemma2_swa_cap50"),
+            pytest.param((48, 8, 128), 30.0, None, "auto", id="gqa6_cap30"),
+            pytest.param((32, 8, 128), 50.0, None, "fp8", id="fp8_kv_cap50"),
+            pytest.param((32, 8, 128), None, None, "auto", id="control_no_softcap"),
+        ],
+    )
+    def test_flashinfer_softcap_prefill_decode_parity(config, shape, cap, swa, cache_dtype):
+        heads, kv_heads, dim = shape
+        config.cache_config.cache_dtype = cache_dtype
+        layer = _layer(config, cap, shape=shape, swa=swa)
+        builder = _builder(config)
+        # One decode followed by a full prefill. Page zero is the null block.
+        length = 128
+        common = create_common_attn_metadata(
+            BatchSpec([length, length], [1, length]),
+            BLOCK_SIZE,
+            DEVICE,
+            arange_block_indices=True,
+        )
+        next_blk = 1
+        common.block_table_tensor.add_(next_blk)
+        total_blocks = next_blk + common.block_table_tensor.numel()
+        rng = torch.Generator(device=DEVICE).manual_seed(42)
+        kwargs = dict(dtype=DTYPE, device=DEVICE, generator=rng)
+        # The reference must see the same FP8-rounded keys and values as the kernel.
+        kv = torch.randn(2, length, kv_heads, 2 * dim, **kwargs).to(builder.kv_cache_dtype)
+        k, v = kv.chunk(2, dim=-1)
+        cache = kv.new_zeros((total_blocks, kv_heads, BLOCK_SIZE, 2 * dim))
+        cache[next_blk:].copy_(kv.view(-1, BLOCK_SIZE, kv_heads, 2 * dim).transpose(1, 2))
+        if cache_dtype == "fp8":
+            cache = cache.view(torch.uint8)
+        # Make soft-capping visible well above the rounding error of FP16.
+        q = torch.randn(length + 1, heads, dim, **kwargs) * 10
+        metadata = builder.build(0, common)
+        if cap:
+            assert metadata.q_data_type_prefill == metadata.q_data_type_decode == DTYPE
+>           assert isinstance(metadata.decode, fi.FIDecode)
+E           AssertionError: assert False
+E            +  where False = isinstance(FlashInferTrtllmAPIDecode(kernel=<FlashInferDecodeKernel.XQA: 'xqa'>, block_tables=tensor([[1, 2, 3, 4, 5, 6, 7, 8]], ...cuda:0', dtype=torch.int32), max_seq_len=128, q_len_per_req=1, q_cu_seq_lens=None, mask=None, dcp_query_start_loc=None), <class 'vllm.v1.attention.backends.flashinfer.FIDecode'>)
+E            +    where FlashInferTrtllmAPIDecode(kernel=<FlashInferDecodeKernel.XQA: 'xqa'>, block_tables=tensor([[1, 2, 3, 4, 5, 6, 7, 8]], ...cuda:0', dtype=torch.int32), max_seq_len=128, q_len_per_req=1, q_cu_seq_lens=None, mask=None, dcp_query_start_loc=None) = FlashInferMetadata(kv_cache_layout=<KVCacheLayout.LBHNC: (0, 1, 2, 3, 4)>, num_actual_tokens=129, q_data_type_prefill=...None, mask=None, dcp_query_start_loc=None), mm_prefix_query_range_tensor=None, mm_wrapper=None, mm_prefill_ranges=None).decode
+E            +    and   <class 'vllm.v1.attention.backends.flashinfer.FIDecode'> = fi.FIDecode
+
+tests/v1/attention/test_flashinfer_softcap.py:173: AssertionError
+_______ test_flashinfer_softcap_prefill_decode_parity[gemma2_swa_cap50] ________
+
+config = namespace(model_config=namespace(dtype=torch.float16, max_model_len=256, get_num_attention_heads=<function config.<loc...(max_num_batched_tokens=256, max_num_seqs=2), speculative_config=None, num_speculative_tokens=0, diffusion_config=None)
+shape = (16, 8, 256), cap = 50.0, swa = 64, cache_dtype = 'auto'
+
+    @pytest.mark.parametrize(
+        "shape,cap,swa,cache_dtype",
+        [
+            pytest.param((32, 16, 128), 50.0, None, "auto", id="gemma2_cap50"),
+            pytest.param((16, 8, 256), 50.0, 64, "auto", id="gemma2_swa_cap50"),
+            pytest.param((48, 8, 128), 30.0, None, "auto", id="gqa6_cap30"),
+            pytest.param((32, 8, 128), 50.0, None, "fp8", id="fp8_kv_cap50"),
+            pytest.param((32, 8, 128), None, None, "auto", id="control_no_softcap"),
+        ],
+    )
+    def test_flashinfer_softcap_prefill_decode_parity(config, shape, cap, swa, cache_dtype):
+        heads, kv_heads, dim = shape
+        config.cache_config.cache_dtype = cache_dtype
+        layer = _layer(config, cap, shape=shape, swa=swa)
+        builder = _builder(config)
+        # One decode followed by a full prefill. Page zero is the null block.
+        length = 128
+        common = create_common_attn_metadata(
+            BatchSpec([length, length], [1, length]),
+            BLOCK_SIZE,
+            DEVICE,
+            arange_block_indices=True,
+        )
+        next_blk = 1
+        common.block_table_tensor.add_(next_blk)
+        total_blocks = next_blk + common.block_table_tensor.numel()
+        rng = torch.Generator(device=DEVICE).manual_seed(42)
+        kwargs = dict(dtype=DTYPE, device=DEVICE, generator=rng)
+        # The reference must see the same FP8-rounded keys and values as the kernel.
+        kv = torch.randn(2, length, kv_heads, 2 * dim, **kwargs).to(builder.kv_cache_dtype)
+        k, v = kv.chunk(2, dim=-1)
+        cache = kv.new_zeros((total_blocks, kv_heads, BLOCK_SIZE, 2 * dim))
+        cache[next_blk:].copy_(kv.view(-1, BLOCK_SIZE, kv_heads, 2 * dim).transpose(1, 2))
+        if cache_dtype == "fp8":
+            cache = cache.view(torch.uint8)
+        # Make soft-capping visible well above the rounding error of FP16.
+        q = torch.randn(length + 1, heads, dim, **kwargs) * 10
+        metadata = builder.build(0, common)
+        if cap:
+            assert metadata.q_data_type_prefill == metadata.q_data_type_decode == DTYPE
+>           assert isinstance(metadata.decode, fi.FIDecode)
+E           AssertionError: assert False
+E            +  where False = isinstance(FlashInferTrtllmAPIDecode(kernel=<FlashInferDecodeKernel.XQA: 'xqa'>, block_tables=tensor([[1, 2, 3, 4, 5, 6, 7, 8]], ...cuda:0', dtype=torch.int32), max_seq_len=128, q_len_per_req=1, q_cu_seq_lens=None, mask=None, dcp_query_start_loc=None), <class 'vllm.v1.attention.backends.flashinfer.FIDecode'>)
+E            +    where FlashInferTrtllmAPIDecode(kernel=<FlashInferDecodeKernel.XQA: 'xqa'>, block_tables=tensor([[1, 2, 3, 4, 5, 6, 7, 8]], ...cuda:0', dtype=torch.int32), max_seq_len=128, q_len_per_req=1, q_cu_seq_lens=None, mask=None, dcp_query_start_loc=None) = FlashInferMetadata(kv_cache_layout=<KVCacheLayout.LBHNC: (0, 1, 2, 3, 4)>, num_actual_tokens=129, q_data_type_prefill=...None, mask=None, dcp_query_start_loc=None), mm_prefix_query_range_tensor=None, mm_wrapper=None, mm_prefill_ranges=None).decode
+E            +    and   <class 'vllm.v1.attention.backends.flashinfer.FIDecode'> = fi.FIDecode
+
+tests/v1/attention/test_flashinfer_softcap.py:173: AssertionError
+__________ test_flashinfer_softcap_prefill_decode_parity[gqa6_cap30] ___________
+
+config = namespace(model_config=namespace(dtype=torch.float16, max_model_len=256, get_num_attention_heads=<function config.<loc...(max_num_batched_tokens=256, max_num_seqs=2), speculative_config=None, num_speculative_tokens=0, diffusion_config=None)
+shape = (48, 8, 128), cap = 30.0, swa = None, cache_dtype = 'auto'
+
+    @pytest.mark.parametrize(
+        "shape,cap,swa,cache_dtype",
+        [
+            pytest.param((32, 16, 128), 50.0, None, "auto", id="gemma2_cap50"),
+            pytest.param((16, 8, 256), 50.0, 64, "auto", id="gemma2_swa_cap50"),
+            pytest.param((48, 8, 128), 30.0, None, "auto", id="gqa6_cap30"),
+            pytest.param((32, 8, 128), 50.0, None, "fp8", id="fp8_kv_cap50"),
+            pytest.param((32, 8, 128), None, None, "auto", id="control_no_softcap"),
+        ],
+    )
+    def test_flashinfer_softcap_prefill_decode_parity(config, shape, cap, swa, cache_dtype):
+        heads, kv_heads, dim = shape
+        config.cache_config.cache_dtype = cache_dtype
+        layer = _layer(config, cap, shape=shape, swa=swa)
+        builder = _builder(config)
+        # One decode followed by a full prefill. Page zero is the null block.
+        length = 128
+        common = create_common_attn_metadata(
+            BatchSpec([length, length], [1, length]),
+            BLOCK_SIZE,
+            DEVICE,
+            arange_block_indices=True,
+        )
+        next_blk = 1
+        common.block_table_tensor.add_(next_blk)
+        total_blocks = next_blk + common.block_table_tensor.numel()
+        rng = torch.Generator(device=DEVICE).manual_seed(42)
+        kwargs = dict(dtype=DTYPE, device=DEVICE, generator=rng)
+        # The reference must see the same FP8-rounded keys and values as the kernel.
+        kv = torch.randn(2, length, kv_heads, 2 * dim, **kwargs).to(builder.kv_cache_dtype)
+        k, v = kv.chunk(2, dim=-1)
+        cache = kv.new_zeros((total_blocks, kv_heads, BLOCK_SIZE, 2 * dim))
+        cache[next_blk:].copy_(kv.view(-1, BLOCK_SIZE, kv_heads, 2 * dim).transpose(1, 2))
+        if cache_dtype == "fp8":
+            cache = cache.view(torch.uint8)
+        # Make soft-capping visible well above the rounding error of FP16.
+        q = torch.randn(length + 1, heads, dim, **kwargs) * 10
+        metadata = builder.build(0, common)
+        if cap:
+            assert metadata.q_data_type_prefill == metadata.q_data_type_decode == DTYPE
+>           assert isinstance(metadata.decode, fi.FIDecode)
+E           AssertionError: assert False
+E            +  where False = isinstance(FlashInferTrtllmAPIDecode(kernel=<FlashInferDecodeKernel.XQA: 'xqa'>, block_tables=tensor([[1, 2, 3, 4, 5, 6, 7, 8]], ...cuda:0', dtype=torch.int32), max_seq_len=128, q_len_per_req=1, q_cu_seq_lens=None, mask=None, dcp_query_start_loc=None), <class 'vllm.v1.attention.backends.flashinfer.FIDecode'>)
+E            +    where FlashInferTrtllmAPIDecode(kernel=<FlashInferDecodeKernel.XQA: 'xqa'>, block_tables=tensor([[1, 2, 3, 4, 5, 6, 7, 8]], ...cuda:0', dtype=torch.int32), max_seq_len=128, q_len_per_req=1, q_cu_seq_lens=None, mask=None, dcp_query_start_loc=None) = FlashInferMetadata(kv_cache_layout=<KVCacheLayout.LBHNC: (0, 1, 2, 3, 4)>, num_actual_tokens=129, q_data_type_prefill=...None, mask=None, dcp_query_start_loc=None), mm_prefix_query_range_tensor=None, mm_wrapper=None, mm_prefill_ranges=None).decode
+E            +    and   <class 'vllm.v1.attention.backends.flashinfer.FIDecode'> = fi.FIDecode
+
+tests/v1/attention/test_flashinfer_softcap.py:173: AssertionError
+_________ test_flashinfer_softcap_prefill_decode_parity[fp8_kv_cap50] __________
+
+config = namespace(model_config=namespace(dtype=torch.float16, max_model_len=256, get_num_attention_heads=<function config.<loc...(max_num_batched_tokens=256, max_num_seqs=2), speculative_config=None, num_speculative_tokens=0, diffusion_config=None)
+shape = (32, 8, 128), cap = 50.0, swa = None, cache_dtype = 'fp8'
+
+    @pytest.mark.parametrize(
+        "shape,cap,swa,cache_dtype",
+        [
+            pytest.param((32, 16, 128), 50.0, None, "auto", id="gemma2_cap50"),
+            pytest.param((16, 8, 256), 50.0, 64, "auto", id="gemma2_swa_cap50"),
+            pytest.param((48, 8, 128), 30.0, None, "auto", id="gqa6_cap30"),
+            pytest.param((32, 8, 128), 50.0, None, "fp8", id="fp8_kv_cap50"),
+            pytest.param((32, 8, 128), None, None, "auto", id="control_no_softcap"),
+        ],
+    )
+    def test_flashinfer_softcap_prefill_decode_parity(config, shape, cap, swa, cache_dtype):
+        heads, kv_heads, dim = shape
+        config.cache_config.cache_dtype = cache_dtype
+        layer = _layer(config, cap, shape=shape, swa=swa)
+        builder = _builder(config)
+        # One decode followed by a full prefill. Page zero is the null block.
+        length = 128
+        common = create_common_attn_metadata(
+            BatchSpec([length, length], [1, length]),
+            BLOCK_SIZE,
+            DEVICE,
+            arange_block_indices=True,
+        )
+        next_blk = 1
+        common.block_table_tensor.add_(next_blk)
+        total_blocks = next_blk + common.block_table_tensor.numel()
+        rng = torch.Generator(device=DEVICE).manual_seed(42)
+        kwargs = dict(dtype=DTYPE, device=DEVICE, generator=rng)
+        # The reference must see the same FP8-rounded keys and values as the kernel.
+        kv = torch.randn(2, length, kv_heads, 2 * dim, **kwargs).to(builder.kv_cache_dtype)
+        k, v = kv.chunk(2, dim=-1)
+        cache = kv.new_zeros((total_blocks, kv_heads, BLOCK_SIZE, 2 * dim))
+        cache[next_blk:].copy_(kv.view(-1, BLOCK_SIZE, kv_heads, 2 * dim).transpose(1, 2))
+        if cache_dtype == "fp8":
+            cache = cache.view(torch.uint8)
+        # Make soft-capping visible well above the rounding error of FP16.
+        q = torch.randn(length + 1, heads, dim, **kwargs) * 10
+        metadata = builder.build(0, common)
+        if cap:
+            assert metadata.q_data_type_prefill == metadata.q_data_type_decode == DTYPE
+>           assert isinstance(metadata.decode, fi.FIDecode)
+E           AssertionError: assert False
+E            +  where False = isinstance(FlashInferTrtllmAPIDecode(kernel=<FlashInferDecodeKernel.XQA: 'xqa'>, block_tables=tensor([[1, 2, 3, 4, 5, 6, 7, 8]], ...cuda:0', dtype=torch.int32), max_seq_len=128, q_len_per_req=1, q_cu_seq_lens=None, mask=None, dcp_query_start_loc=None), <class 'vllm.v1.attention.backends.flashinfer.FIDecode'>)
+E            +    where FlashInferTrtllmAPIDecode(kernel=<FlashInferDecodeKernel.XQA: 'xqa'>, block_tables=tensor([[1, 2, 3, 4, 5, 6, 7, 8]], ...cuda:0', dtype=torch.int32), max_seq_len=128, q_len_per_req=1, q_cu_seq_lens=None, mask=None, dcp_query_start_loc=None) = FlashInferMetadata(kv_cache_layout=<KVCacheLayout.LBHNC: (0, 1, 2, 3, 4)>, num_actual_tokens=129, q_data_type_prefill=...None, mask=None, dcp_query_start_loc=None), mm_prefix_query_range_tensor=None, mm_wrapper=None, mm_prefill_ranges=None).decode
+E            +    and   <class 'vllm.v1.attention.backends.flashinfer.FIDecode'> = fi.FIDecode
+
+tests/v1/attention/test_flashinfer_softcap.py:173: AssertionError
+_________________________ test_softcap_gates[50.0-90] __________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd3a9fe43570>
+config = namespace(model_config=namespace(dtype=torch.float16, max_model_len=256, get_num_attention_heads=<function config.<loc...(max_num_batched_tokens=256, max_num_seqs=2), speculative_config=None, num_speculative_tokens=0, diffusion_config=None)
+sm = 90, cap = 50.0
+
+    @pytest.mark.parametrize("sm", [90, 100, 120])
+    @pytest.mark.parametrize("cap", [0.0, 50.0])
+    def test_softcap_gates(monkeypatch, config, sm, cap):
+        _mock_sm(monkeypatch, sm)
+        config.model_config.hf_text_config.attn_logit_softcapping = cap
+        config.cache_config.cache_dtype = "fp8"
+        spec = _spec(config)
+        fast = cap == 0.0
+        trt = fast and sm == 100
+        # Backend selection runs before layers have been registered.
+        assert (128 in FlashInferBackend.get_supported_kernel_block_sizes(spec)) == trt
+        assert FlashInferBackend.supports_device_cpu_query_lens_mismatch() == trt
+>       assert FlashInferBackend.supports_sink() == fast
+E       assert True == False
+E        +  where True = supports_sink()
+E        +    where supports_sink = FlashInferBackend.supports_sink
+
+tests/v1/attention/test_flashinfer_softcap.py:214: AssertionError
+_________________________ test_softcap_gates[50.0-100] _________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd3a9f8e2be0>
+config = namespace(model_config=namespace(dtype=torch.float16, max_model_len=256, get_num_attention_heads=<function config.<loc...(max_num_batched_tokens=256, max_num_seqs=2), speculative_config=None, num_speculative_tokens=0, diffusion_config=None)
+sm = 100, cap = 50.0
+
+    @pytest.mark.parametrize("sm", [90, 100, 120])
+    @pytest.mark.parametrize("cap", [0.0, 50.0])
+    def test_softcap_gates(monkeypatch, config, sm, cap):
+        _mock_sm(monkeypatch, sm)
+        config.model_config.hf_text_config.attn_logit_softcapping = cap
+        config.cache_config.cache_dtype = "fp8"
+        spec = _spec(config)
+        fast = cap == 0.0
+        trt = fast and sm == 100
+        # Backend selection runs before layers have been registered.
+>       assert (128 in FlashInferBackend.get_supported_kernel_block_sizes(spec)) == trt
+E       AssertionError: assert (128 in [16, 32, 64, 128, 256, 512, ...]) == False
+E        +  where [16, 32, 64, 128, 256, 512, ...] = <function FlashInferBackend.get_supported_kernel_block_sizes at 0xfd3a9fc73060>(AttentionSpec(block_size=16, dcp_sharded=True, block_stride_alignment=None, tokens_per_state=1, page_size_padded=None,..._slot_layout=<KVHeadSlotLayout.OPAQUE: 'opaque'>, cache_role=None, topk_buffer_width=None, is_index_group_leader=False))
+E        +    where <function FlashInferBackend.get_supported_kernel_block_sizes at 0xfd3a9fc73060> = FlashInferBackend.get_supported_kernel_block_sizes
+
+tests/v1/attention/test_flashinfer_softcap.py:212: AssertionError
+_________________________ test_softcap_gates[50.0-120] _________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd3a9f8cb850>
+config = namespace(model_config=namespace(dtype=torch.float16, max_model_len=256, get_num_attention_heads=<function config.<loc...(max_num_batched_tokens=256, max_num_seqs=2), speculative_config=None, num_speculative_tokens=0, diffusion_config=None)
+sm = 120, cap = 50.0
+
+    @pytest.mark.parametrize("sm", [90, 100, 120])
+    @pytest.mark.parametrize("cap", [0.0, 50.0])
+    def test_softcap_gates(monkeypatch, config, sm, cap):
+        _mock_sm(monkeypatch, sm)
+        config.model_config.hf_text_config.attn_logit_softcapping = cap
+        config.cache_config.cache_dtype = "fp8"
+        spec = _spec(config)
+        fast = cap == 0.0
+        trt = fast and sm == 100
+        # Backend selection runs before layers have been registered.
+        assert (128 in FlashInferBackend.get_supported_kernel_block_sizes(spec)) == trt
+        assert FlashInferBackend.supports_device_cpu_query_lens_mismatch() == trt
+>       assert FlashInferBackend.supports_sink() == fast
+E       assert True == False
+E        +  where True = supports_sink()
+E        +    where supports_sink = FlashInferBackend.supports_sink
+
+tests/v1/attention/test_flashinfer_softcap.py:214: AssertionError
+__________________________ test_layer_softcap[False] ___________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd3a9f87c150>
+config = namespace(model_config=namespace(dtype=torch.float16, max_model_len=256, get_num_attention_heads=<function config.<loc...(max_num_batched_tokens=256, max_num_seqs=2), speculative_config=None, num_speculative_tokens=0, diffusion_config=None)
+wrapped = False
+
+    @pytest.mark.parametrize("wrapped", [False, True])
+    def test_layer_softcap(monkeypatch, config, wrapped):
+        _mock_sm(monkeypatch, 100)
+        spec = _spec(config)
+        layers = config.compilation_config.static_forward_context
+        layers["other"] = SimpleNamespace(impl=object())
+        layer = _layer(config, 50.0)
+        if wrapped:
+            wrapper = Mock(spec=AttentionImpl, num_heads=32, num_kv_heads=8, head_size=128)
+            wrapper.get_impl_variants.return_value = (layer.impl,)
+            layer.impl = wrapper
+        _layer(config, None, "plain")
+        sizes = FlashInferBackend.get_supported_kernel_block_sizes_for_layers
+>       assert sizes(spec, ["layer"]) == [16, 32, 64]
+E       assert [16, 32, 64, ...256, 512, ...] == [16, 32, 64]
+E         
+E         Left contains 4 more items, first extra item: 128
+E         Use -v to get more diff
+
+tests/v1/attention/test_flashinfer_softcap.py:251: AssertionError
+___________________________ test_layer_softcap[True] ___________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd3a9fb907d0>
+config = namespace(model_config=namespace(dtype=torch.float16, max_model_len=256, get_num_attention_heads=<function config.<loc...(max_num_batched_tokens=256, max_num_seqs=2), speculative_config=None, num_speculative_tokens=0, diffusion_config=None)
+wrapped = True
+
+    @pytest.mark.parametrize("wrapped", [False, True])
+    def test_layer_softcap(monkeypatch, config, wrapped):
+        _mock_sm(monkeypatch, 100)
+        spec = _spec(config)
+        layers = config.compilation_config.static_forward_context
+        layers["other"] = SimpleNamespace(impl=object())
+        layer = _layer(config, 50.0)
+        if wrapped:
+            wrapper = Mock(spec=AttentionImpl, num_heads=32, num_kv_heads=8, head_size=128)
+            wrapper.get_impl_variants.return_value = (layer.impl,)
+            layer.impl = wrapper
+        _layer(config, None, "plain")
+        sizes = FlashInferBackend.get_supported_kernel_block_sizes_for_layers
+>       assert sizes(spec, ["layer"]) == [16, 32, 64]
+E       assert [16, 32, 64, ...256, 512, ...] == [16, 32, 64]
+E         
+E         Left contains 4 more items, first extra item: 128
+E         Use -v to get more diff
+
+tests/v1/attention/test_flashinfer_softcap.py:251: AssertionError
+____________________________ test_softcap_sinks[90] ____________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd3a9f8e99a0>
+config = namespace(model_config=namespace(dtype=torch.float16, max_model_len=256, get_num_attention_heads=<function config.<loc...(max_num_batched_tokens=256, max_num_seqs=2), speculative_config=None, num_speculative_tokens=0, diffusion_config=None)
+sm = 90
+
+    @pytest.mark.parametrize("sm", [90, 100, 120])
+    def test_softcap_sinks(monkeypatch, config, sm):
+        _mock_sm(monkeypatch, sm)
+        _layer(config, 50.0, "a")
+        _layer(config, 50.0, "b", sinks=True)
+        for names in [("a", "b"), ("b", "a")]:
+>           with pytest.raises(NotImplementedError, match="sinks"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE NotImplementedError
+
+tests/v1/attention/test_flashinfer_softcap.py:270: Failed
+___________________________ test_softcap_sinks[100] ____________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd3a9fc1b690>
+config = namespace(model_config=namespace(dtype=torch.float16, max_model_len=256, get_num_attention_heads=<function config.<loc...(max_num_batched_tokens=256, max_num_seqs=2), speculative_config=None, num_speculative_tokens=0, diffusion_config=None)
+sm = 100
+
+    @pytest.mark.parametrize("sm", [90, 100, 120])
+    def test_softcap_sinks(monkeypatch, config, sm):
+        _mock_sm(monkeypatch, sm)
+        _layer(config, 50.0, "a")
+        _layer(config, 50.0, "b", sinks=True)
+        for names in [("a", "b"), ("b", "a")]:
+>           with pytest.raises(NotImplementedError, match="sinks"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE NotImplementedError
+
+tests/v1/attention/test_flashinfer_softcap.py:270: Failed
+___________________________ test_softcap_sinks[120] ____________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd3a9fc1b690>
+config = namespace(model_config=namespace(dtype=torch.float16, max_model_len=256, get_num_attention_heads=<function config.<loc...(max_num_batched_tokens=256, max_num_seqs=2), speculative_config=None, num_speculative_tokens=0, diffusion_config=None)
+sm = 120
+
+    @pytest.mark.parametrize("sm", [90, 100, 120])
+    def test_softcap_sinks(monkeypatch, config, sm):
+        _mock_sm(monkeypatch, sm)
+        _layer(config, 50.0, "a")
+        _layer(config, 50.0, "b", sinks=True)
+        for names in [("a", "b"), ("b", "a")]:
+>           with pytest.raises(NotImplementedError, match="sinks"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE NotImplementedError
+
+tests/v1/attention/test_flashinfer_softcap.py:270: Failed
+______________ test_incompatible_group[None-None-logits_soft_cap] ______________
+
+config = namespace(model_config=namespace(dtype=torch.float16, max_model_len=256, get_num_attention_heads=<function config.<loc...(max_num_batched_tokens=256, max_num_seqs=2), speculative_config=None, num_speculative_tokens=0, diffusion_config=None)
+cap = None, swa = None, error = 'logits_soft_cap'
+
+    @pytest.mark.parametrize(
+        "cap,swa,error",
+        [
+            (None, None, "logits_soft_cap"),
+            (30.0, None, "logits_soft_cap"),
+            (50.0, None, "sm_scale"),
+            (50.0, 64, "window_left"),
+        ],
+    )
+    def test_incompatible_group(config, cap, swa, error):
+        _layer(config, 50.0, "a")
+        layer = _layer(config, cap, "b", swa=swa)
+        if error == "sm_scale":
+            layer.impl.scale *= 2
+>       with pytest.raises(ValueError, match=error):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/v1/attention/test_flashinfer_softcap.py:291: Failed
+______________ test_incompatible_group[30.0-None-logits_soft_cap] ______________
+
+config = namespace(model_config=namespace(dtype=torch.float16, max_model_len=256, get_num_attention_heads=<function config.<loc...(max_num_batched_tokens=256, max_num_seqs=2), speculative_config=None, num_speculative_tokens=0, diffusion_config=None)
+cap = 30.0, swa = None, error = 'logits_soft_cap'
+
+    @pytest.mark.parametrize(
+        "cap,swa,error",
+        [
+            (None, None, "logits_soft_cap"),
+            (30.0, None, "logits_soft_cap"),
+            (50.0, None, "sm_scale"),
+            (50.0, 64, "window_left"),
+        ],
+    )
+    def test_incompatible_group(config, cap, swa, error):
+        _layer(config, 50.0, "a")
+        layer = _layer(config, cap, "b", swa=swa)
+        if error == "sm_scale":
+            layer.impl.scale *= 2
+>       with pytest.raises(ValueError, match=error):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/v1/attention/test_flashinfer_softcap.py:291: Failed
+_________________ test_incompatible_group[50.0-None-sm_scale] __________________
+
+config = namespace(model_config=namespace(dtype=torch.float16, max_model_len=256, get_num_attention_heads=<function config.<loc...(max_num_batched_tokens=256, max_num_seqs=2), speculative_config=None, num_speculative_tokens=0, diffusion_config=None)
+cap = 50.0, swa = None, error = 'sm_scale'
+
+    @pytest.mark.parametrize(
+        "cap,swa,error",
+        [
+            (None, None, "logits_soft_cap"),
+            (30.0, None, "logits_soft_cap"),
+            (50.0, None, "sm_scale"),
+            (50.0, 64, "window_left"),
+        ],
+    )
+    def test_incompatible_group(config, cap, swa, error):
+        _layer(config, 50.0, "a")
+        layer = _layer(config, cap, "b", swa=swa)
+        if error == "sm_scale":
+            layer.impl.scale *= 2
+>       with pytest.raises(ValueError, match=error):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/v1/attention/test_flashinfer_softcap.py:291: Failed
+_________________ test_incompatible_group[50.0-64-window_left] _________________
+
+config = namespace(model_config=namespace(dtype=torch.float16, max_model_len=256, get_num_attention_heads=<function config.<loc...(max_num_batched_tokens=256, max_num_seqs=2), speculative_config=None, num_speculative_tokens=0, diffusion_config=None)
+cap = 50.0, swa = 64, error = 'window_left'
+
+    @pytest.mark.parametrize(
+        "cap,swa,error",
+        [
+            (None, None, "logits_soft_cap"),
+            (30.0, None, "logits_soft_cap"),
+            (50.0, None, "sm_scale"),
+            (50.0, 64, "window_left"),
+        ],
+    )
+    def test_incompatible_group(config, cap, swa, error):
+        _layer(config, 50.0, "a")
+        layer = _layer(config, cap, "b", swa=swa)
+        if error == "sm_scale":
+            layer.impl.scale *= 2
+>       with pytest.raises(ValueError, match=error):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/v1/attention/test_flashinfer_softcap.py:291: Failed
+_________________ test_group_prefill[caps0-True-TRTLLMPrefill] _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd3cd154b040>
+config = namespace(model_config=namespace(dtype=torch.float16, max_model_len=256, get_num_attention_heads=<function config.<loc...(max_num_batched_tokens=256, max_num_seqs=2), speculative_config=None, num_speculative_tokens=0, diffusion_config=None)
+caps = (None, 0.0), force_trt = True
+expected = <class 'vllm.v1.attention.backends.flashinfer.TRTLLMPrefill'>
+
+    @pytest.mark.parametrize(
+        "caps,force_trt,expected",
+        [
+            ((None, 0.0), True, fi.TRTLLMPrefill),
+            ((None, 0.0), False, fi.FIPrefill),
+            ((50.0, 50.0), True, fi.FIPrefill),
+        ],
+    )
+    def test_group_prefill(monkeypatch, config, caps, force_trt, expected):
+        _mock_sm(monkeypatch, 100)
+        config.attention_config.use_trtllm_attention = force_trt
+        _layer(config, caps[0], "a")
+        _layer(config, caps[1], "b")
+        builder = _builder(config)
+        assert builder.logits_soft_cap == caps[0]
+>       assert builder.global_hyperparameters.has_same_all_params
+E       assert False
+E        +  where False = PerLayerParameters(window_left=-1, logits_soft_cap=None, sm_scale=0.08838834764831845, has_sinks=False, has_same_window_lefts=True, has_same_all_params=False).has_same_all_params
+E        +    where PerLayerParameters(window_left=-1, logits_soft_cap=None, sm_scale=0.08838834764831845, has_sinks=False, has_same_window_lefts=True, has_same_all_params=False) = <vllm.v1.attention.backends.flashinfer.FlashInferMetadataBuilder object at 0xfd3a9f8b56a0>.global_hyperparameters
+
+tests/v1/attention/test_flashinfer_softcap.py:310: AssertionError
+__________________ test_group_prefill[caps1-False-FIPrefill] ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd3a9fc22bd0>
+config = namespace(model_config=namespace(dtype=torch.float16, max_model_len=256, get_num_attention_heads=<function config.<loc...(max_num_batched_tokens=256, max_num_seqs=2), speculative_config=None, num_speculative_tokens=0, diffusion_config=None)
+caps = (None, 0.0), force_trt = False
+expected = <class 'vllm.v1.attention.backends.flashinfer.FIPrefill'>
+
+    @pytest.mark.parametrize(
+        "caps,force_trt,expected",
+        [
+            ((None, 0.0), True, fi.TRTLLMPrefill),
+            ((None, 0.0), False, fi.FIPrefill),
+            ((50.0, 50.0), True, fi.FIPrefill),
+        ],
+    )
+    def test_group_prefill(monkeypatch, config, caps, force_trt, expected):
+        _mock_sm(monkeypatch, 100)
+        config.attention_config.use_trtllm_attention = force_trt
+        _layer(config, caps[0], "a")
+        _layer(config, caps[1], "b")
+        builder = _builder(config)
+        assert builder.logits_soft_cap == caps[0]
+>       assert builder.global_hyperparameters.has_same_all_params
+E       assert False
+E        +  where False = PerLayerParameters(window_left=-1, logits_soft_cap=None, sm_scale=0.08838834764831845, has_sinks=False, has_same_window_lefts=True, has_same_all_params=False).has_same_all_params
+E        +    where PerLayerParameters(window_left=-1, logits_soft_cap=None, sm_scale=0.08838834764831845, has_sinks=False, has_same_window_lefts=True, has_same_all_params=False) = <vllm.v1.attention.backends.flashinfer.FlashInferMetadataBuilder object at 0xfd3a9f8b7380>.global_hyperparameters
+
+tests/v1/attention/test_flashinfer_softcap.py:310: AssertionError
+___________________ test_group_prefill[caps2-True-FIPrefill] ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd3a9fc22810>
+config = namespace(model_config=namespace(dtype=torch.float16, max_model_len=256, get_num_attention_heads=<function config.<loc...(max_num_batched_tokens=256, max_num_seqs=2), speculative_config=None, num_speculative_tokens=0, diffusion_config=None)
+caps = (50.0, 50.0), force_trt = True
+expected = <class 'vllm.v1.attention.backends.flashinfer.FIPrefill'>
+
+    @pytest.mark.parametrize(
+        "caps,force_trt,expected",
+        [
+            ((None, 0.0), True, fi.TRTLLMPrefill),
+            ((None, 0.0), False, fi.FIPrefill),
+            ((50.0, 50.0), True, fi.FIPrefill),
+        ],
+    )
+    def test_group_prefill(monkeypatch, config, caps, force_trt, expected):
+        _mock_sm(monkeypatch, 100)
+        config.attention_config.use_trtllm_attention = force_trt
+        _layer(config, caps[0], "a")
+        _layer(config, caps[1], "b")
+        builder = _builder(config)
+        assert builder.logits_soft_cap == caps[0]
+        assert builder.global_hyperparameters.has_same_all_params
+        common = create_common_attn_metadata(BatchSpec([16], [16]), BLOCK_SIZE, DEVICE)
+        prefill = builder.build(0, common).prefill
+>       assert isinstance(prefill, expected)
+E       AssertionError: assert False
+E        +  where False = isinstance(TRTLLMPrefill(block_tables=tensor([[247]], device='cuda:0', dtype=torch.int32), seq_lens=tensor([16], device='cuda:0',... 1], device='cuda:0', dtype=torch.int32), max_q_len=16, max_seq_len=16, variable_window_bounds=None, token_causal=None), <class 'vllm.v1.attention.backends.flashinfer.FIPrefill'>)
+
+tests/v1/attention/test_flashinfer_softcap.py:313: AssertionError
+______________________________ test_softcap_nvfp4 ______________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd3cc3b50190>
+config = namespace(model_config=namespace(dtype=torch.float16, max_model_len=256, get_num_attention_heads=<function config.<loc...(max_num_batched_tokens=256, max_num_seqs=2), speculative_config=None, num_speculative_tokens=0, diffusion_config=None)
+
+    def test_softcap_nvfp4(monkeypatch, config):
+        _mock_sm(monkeypatch, 100)
+        config.cache_config.cache_dtype = "nvfp4"
+        _layer(config, 50.0)
+>       with pytest.raises(ValueError, match="NVFP4"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/v1/attention/test_flashinfer_softcap.py:330: Failed
+____________________________ test_softcap_mm_prefix ____________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd3cc3b37a70>
+config = namespace(model_config=namespace(dtype=torch.float16, max_model_len=256, get_num_attention_heads=<function config.<loc...(max_num_batched_tokens=256, max_num_seqs=2), speculative_config=None, num_speculative_tokens=0, diffusion_config=None)
+
+    def test_softcap_mm_prefix(monkeypatch, config):
+        _mock_sm(monkeypatch, 100)
+        config.model_config.is_mm_prefix_lm = True
+        config.cache_config.cache_dtype = "fp8"
+        config.model_config.hf_text_config.attn_logit_softcapping = 50.0
+        layer = _layer(config, 50.0)
+>       with pytest.raises(NotImplementedError, match="mm-prefix"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE NotImplementedError
+
+tests/v1/attention/test_flashinfer_softcap.py:340: Failed
+____________________ test_softcap_composite_mm_prefix[None] ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd3a9f89a210>
+other_backend = None
+
+    @pytest.mark.parametrize("other_backend", [None, AttentionBackendEnum.FLASHINFER])
+    def test_softcap_composite_mm_prefix(monkeypatch, other_backend):
+        cfg = create_test_vllm_config(
+            model_config_kwargs={
+                "dtype": DTYPE,
+                "enforce_eager": True,
+                "hf_overrides": {"is_mm_prefix_lm": True},
+            }
+        )
+        _mock_sm(monkeypatch, 100)
+        assert cfg.model_config.is_mm_prefix_lm
+        cfg.cache_config.kv_cache_layout = "LBHNC"
+        if other_backend is not None:
+            cfg.attention_config.backend_per_kind["full_attention"] = other_backend
+        spec = AttentionSpec(block_size=64, num_kv_heads=2, head_size=256, dtype=DTYPE)
+        with set_current_vllm_config(cfg):
+            layer = Attention(
+                8,
+                256,
+                256**-0.5,
+                num_kv_heads=2,
+                per_layer_sliding_window=128,
+                mm_prefix_clamp_sliding_window=True,
+                logits_soft_cap=50.0,
+                prefix="sliding",
+                attn_backend=TritonFlashInferBackend,
+            )
+            builder = layer.get_attn_backend().get_builder_cls()(
+                spec, ["sliding"], cfg, DEVICE
+            )
+            common = create_common_attn_metadata(
+                BatchSpec([16, 16], [1, 16]), 64, DEVICE, arange_block_indices=True
+            )
+            common.mm_req_doc_ranges = {1: [(2, 8)]}
+            image = builder.build(0, common)
+            assert isinstance(image, TritonAttentionMetadata)
+            assert image.mm_prefix_range_tensor is not None
+            common.mm_req_doc_ranges = None
+            causal = builder.build(0, common)
+>           assert isinstance(causal.prefill, fi.FIPrefill)
+E           AssertionError: assert False
+E            +  where False = isinstance(TRTLLMPrefill(block_tables=tensor([[1]], device='cuda:0', dtype=torch.int32), seq_lens=tensor([16], device='cuda:0', d... 1], device='cuda:0', dtype=torch.int32), max_q_len=16, max_seq_len=16, variable_window_bounds=None, token_causal=None), <class 'vllm.v1.attention.backends.flashinfer.FIPrefill'>)
+E            +    where TRTLLMPrefill(block_tables=tensor([[1]], device='cuda:0', dtype=torch.int32), seq_lens=tensor([16], device='cuda:0', d... 1], device='cuda:0', dtype=torch.int32), max_q_len=16, max_seq_len=16, variable_window_bounds=None, token_causal=None) = FlashInferMetadata(kv_cache_layout=<KVCacheLayout.LBHNC: (0, 1, 2, 3, 4)>, num_actual_tokens=17, q_data_type_prefill=t...None, mask=None, dcp_query_start_loc=None), mm_prefix_query_range_tensor=None, mm_wrapper=None, mm_prefill_ranges=None).prefill
+E            +    and   <class 'vllm.v1.attention.backends.flashinfer.FIPrefill'> = fi.FIPrefill
+
+tests/v1/attention/test_flashinfer_softcap.py:392: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  vllm.config.vllm:vllm.py:2108 Enforce eager set, disabling torch.compile and CUDAGraphs. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none
+WARNING  vllm.config.vllm:vllm.py:2130 Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+WARNING  vllm.utils.flashinfer:flashinfer.py:1034 Using TRTLLM prefill attention (auto-detected).
+______ test_softcap_composite_mm_prefix[AttentionBackendEnum.FLASHINFER] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xfd3a9821c8d0>
+other_backend = <AttentionBackendEnum.FLASHINFER: 'vllm.v1.attention.backends.flashinfer.FlashInferBackend'>
+
+    @pytest.mark.parametrize("other_backend", [None, AttentionBackendEnum.FLASHINFER])
+    def test_softcap_composite_mm_prefix(monkeypatch, other_backend):
+        cfg = create_test_vllm_config(
+            model_config_kwargs={
+                "dtype": DTYPE,
+                "enforce_eager": True,
+                "hf_overrides": {"is_mm_prefix_lm": True},
+            }
+        )
+        _mock_sm(monkeypatch, 100)
+        assert cfg.model_config.is_mm_prefix_lm
+        cfg.cache_config.kv_cache_layout = "LBHNC"
+        if other_backend is not None:
+            cfg.attention_config.backend_per_kind["full_attention"] = other_backend
+        spec = AttentionSpec(block_size=64, num_kv_heads=2, head_size=256, dtype=DTYPE)
+        with set_current_vllm_config(cfg):
+            layer = Attention(
+                8,
+                256,
+                256**-0.5,
+                num_kv_heads=2,
+                per_layer_sliding_window=128,
+                mm_prefix_clamp_sliding_window=True,
+                logits_soft_cap=50.0,
+                prefix="sliding",
+                attn_backend=TritonFlashInferBackend,
+            )
+>           builder = layer.get_attn_backend().get_builder_cls()(
+                spec, ["sliding"], cfg, DEVICE
+            )
+
+tests/v1/attention/test_flashinfer_softcap.py:380: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+vllm/v1/attention/backends/composite.py:293: in __init__
+    self.causal_builder = causal_builder_cls(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <vllm.v1.attention.backends.flashinfer.FlashInferMetadataBuilder object at 0xfd3a97dff620>
+kv_cache_spec = AttentionSpec(block_size=64, dcp_sharded=True, block_stride_alignment=None, tokens_per_state=1, page_size_padded=None,..._slot_layout=<KVHeadSlotLayout.OPAQUE: 'opaque'>, cache_role=None, topk_buffer_width=None, is_index_group_leader=False)
+layer_names = ['sliding']
+vllm_config = VllmConfig(model_config=ModelConfig(model='/tmp/vllm_test_configs_rf97hqbq/c704f6237b6b5d13', model_weights='', runner...tchdogConfig(enable=False, timeout=300, check_interval=10, dump_dir='', dump_on_termination=False), shutdown_timeout=0)
+device = device(type='cuda')
+
+    def __init__(
+        self,
+        kv_cache_spec: AttentionSpec,
+        layer_names: list[str],
+        vllm_config: VllmConfig,
+        device: torch.device,
+    ):
+        super().__init__(kv_cache_spec, layer_names, vllm_config, device)
+        self.cache_config = vllm_config.cache_config
+        self.model_config = vllm_config.model_config
+        self.attention_config = vllm_config.attention_config
+        self._num_speculative_tokens = vllm_config.num_speculative_tokens
+        self._workspace_buffer = None
+        self._prefill_wrapper: (
+            BatchPrefillWithPagedKVCacheWrapper | BatchDCPPrefillWrapper | None
+        ) = None  # Wrapper for prefill/append
+        self._noncausal_prefill_wrapper: BatchPrefillWithPagedKVCacheWrapper | None = (
+            None  # Wrapper for non-causal prefill (DFlash)
+        )
+        self._mm_prefill_wrapper: (
+            BatchPrefillWithCausalBidirectionalRangesWrapper | None
+        ) = None
+        self._decode_wrapper = None  # Wrapper for decode (general shape)
+        # plan() fills the wrapper's page-locked buffer and copies it to the
+        # GPU asynchronously, so it must not run again before that copy has.
+        self._plan_copied = torch.cuda.Event(blocking=True)
+    
+        if envs.VLLM_BATCH_INVARIANT:
+            self.decode_fixed_split_size = 2048
+            self.prefill_fixed_split_size = 4096
+            self.disable_split_kv = True
+        else:
+            self.decode_fixed_split_size = -1
+            self.prefill_fixed_split_size = -1
+            self.disable_split_kv = False
+    
+        self.compilation_config = vllm_config.compilation_config
+        self.max_num_batched_tokens = (
+            vllm_config.scheduler_config.max_num_batched_tokens
+        )
+        max_num_pages_per_req = cdiv(
+            self.model_config.max_model_len, self.kv_cache_spec.block_size
+        )
+        max_num_reqs = vllm_config.scheduler_config.max_num_seqs
+        self.max_num_reqs = max_num_reqs
+        max_num_pages = max_num_reqs * max_num_pages_per_req
+        # Persistent uniform masks keep stable addresses for CUDA graphs.
+        self._decode_mask_cache: dict[tuple[int, bool], torch.Tensor] = {}
+        speculative_config = vllm_config.speculative_config
+        num_spec_tokens = (
+            speculative_config.num_speculative_tokens
+            if speculative_config is not None
+            else 0
+        )
+        self.enable_cuda_graph = (
+            self.compilation_config.cudagraph_mode.decode_mode() == CUDAGraphMode.FULL
+        )
+        if self.enable_cuda_graph:
+            # For full cudagraph capture, one `decode_wrapper` for each batch
+            # size and query length is needed for FlashInfer.
+            self._decode_wrappers_cudagraph: dict[
+                tuple[int, int], BatchDecodeWithPagedKVCacheWrapper
+            ] = {}
+            self._decode_cudagraph_max_bs = (1 + num_spec_tokens) * max_num_reqs
+            if self.compilation_config.max_cudagraph_capture_size is not None:
+                self._decode_cudagraph_max_bs = min(
+                    self._decode_cudagraph_max_bs,
+                    self.compilation_config.max_cudagraph_capture_size,
+                )
+        self.dcp_world_size, self.dcp_rank = get_dcp_world_size_and_rank(
+            kv_cache_spec.dcp_sharded
+        )
+        self.dcp_kv_cache_interleave_size = (
+            vllm_config.parallel_config.cp_kv_cache_interleave_size
+        )
+        self.use_dcp = self.dcp_world_size > 1
+        self.dcp_a2a = (
+            self.use_dcp and vllm_config.parallel_config.dcp_comm_backend == "a2a"
+        )
+    
+        # Compatible with models with non-uniform per-layer head counts.
+        self.num_qo_heads = get_num_attention_heads_from_layers(
+            vllm_config, layer_names
+        ) or self.model_config.get_num_attention_heads(self.vllm_config.parallel_config)
+    
+        self.num_kv_heads = self.kv_cache_spec.num_kv_heads
+        self.head_dim = self.kv_cache_spec.head_size
+        self.page_size = self.kv_cache_spec.block_size
+    
+        if self.kv_cache_spec.kv_quant_mode != KVQuantMode.NONE:
+            self.cache_dtype = self._resolve_cache_dtype()
+            # Cannot use self.kv_cache_spec.dtype here because kv_cache_spec
+            # storage dtype may not be the same as the op dtype (uint8 vs fp8_e4m3)
+            self.is_kvcache_nvfp4 = self.cache_dtype.startswith("nvfp4")
+            # fa2 plans NVFP4 by its uint8 storage dtype.
+            self.nvfp4_fa2 = self.is_kvcache_nvfp4 and _nvfp4_kv_on_fa2()
+            self.nvfp4_trtllm = self.is_kvcache_nvfp4 and not self.nvfp4_fa2
+            if self.nvfp4_fa2 and self.use_dcp:
+                raise NotImplementedError(
+                    "The DCP prefill wrapper cannot read NVFP4 block scales."
+                )
+            if self.nvfp4_fa2 and self.head_dim == 64:
+                raise NotImplementedError("fa2 prefill misreads NVFP4 at head_size 64.")
+            if self.nvfp4_trtllm:
+                if (
+                    force_use_trtllm_attention() is False
+                    or not supports_trtllm_attention(is_prefill=True)
+                    or not supports_trtllm_attention(is_prefill=False)
+                ):
+                    raise ValueError(
+                        f"--kv-cache-dtype {self.cache_dtype} requires the "
+                        "SM100 trtllm-gen "
+                        "FlashInfer path."
+                    )
+                # The scale search only affects the store kernel. FlashInfer
+                # reads both variants using the same NVFP4 layout.
+                self.kv_cache_dtype = "nvfp4"
+            else:
+                self.kv_cache_dtype = FlashInferBackend.get_dtype_for_flashinfer(
+                    self.cache_dtype
+                )
+        else:
+            self.cache_dtype = "auto"
+            self.is_kvcache_nvfp4 = False
+            self.nvfp4_fa2 = self.nvfp4_trtllm = False
+            assert self.kv_cache_spec.dtype == self.model_config.dtype
+            self.kv_cache_dtype = self.kv_cache_spec.dtype
+    
+        # Compute per-phase Q dtype.  On SM90 (XQA decode), the prefill and
+        # decode phases require different Q dtypes when the KV cache is FP8
+        # (FP8-Q for the FI native prefill, BF16/FP16-Q for XQA decode),
+        # so both values must be tracked independently.
+        self.q_data_type_prefill = self.get_q_data_type(is_prefill=True)
+        self.q_data_type_decode = self.get_q_data_type(is_prefill=False)
+    
+        # Prefer TRTLLM/XQA for decoding whenever supported. The decode kernel
+        # must be selected statically for FULL cudagraph capture.
+        # XQA reads an NVFP4 cache only on SM12x; SM90 decodes it with fa2.
+        can_use_xqa_or_trtllm_gen_decode = can_use_trtllm_attention(
+            self.num_qo_heads, self.num_kv_heads, is_prefill=False
+        ) and (not self.nvfp4_fa2 or current_platform.is_device_capability_family(120))
+        # Page sizes >= 128 require the trtllm-gen GQA/MQA path (guaranteed by
+        # get_supported_kernel_block_sizes).
+        assert self.page_size <= 64 or (
+            current_platform.is_device_capability_family(100)
+            and can_use_xqa_or_trtllm_gen_decode
+            and self.num_qo_heads // self.num_kv_heads > 1
+        ), f"Unexpected FlashInfer page size {self.page_size} without trtllm-gen GQA"
+        self.use_trtllm_decode_attention = can_use_xqa_or_trtllm_gen_decode
+        self.flashinfer_trtllm_api_decode_kernel: FlashInferDecodeKernel | None = (
+            self._get_flashinfer_trtllm_api_decode_kernel()
+            if can_use_xqa_or_trtllm_gen_decode
+            else None
+        )
+        # The dedicated FlashInfer XQA API accepts head dimensions in
+        # [16, 256] that are divisible by 16. Some hybrid-attention models
+        # (for example Gemma 4) use XQA-compatible sliding-attention groups
+        # alongside global-attention groups with head_dim=512. Resolve the
+        # backend per KV-cache group so the eligible groups still use XQA and
+        # the wider groups fall back to native FlashInfer decode.
+        if (
+            self.flashinfer_trtllm_api_decode_kernel == FlashInferDecodeKernel.XQA
+            and not _is_xqa_head_dim_supported(self.head_dim)
+        ):
+            logger.warning_once(
+                "FlashInfer XQA decode does not support head_dim=%d; "
+                "reverting this KV-cache group to native FlashInfer decode.",
+                self.head_dim,
+            )
+            self.use_trtllm_decode_attention = False
+            self.flashinfer_trtllm_api_decode_kernel = None
+        if (
+            self.use_dcp
+            and self.flashinfer_trtllm_api_decode_kernel == FlashInferDecodeKernel.XQA
+        ):
+            logger.warning_once(
+                "FlashInfer XQA decode does not support returning LSE and "
+                "therefore does not support DCP, reverting to native FlashInfer "
+                "decode."
+            )
+            self.use_trtllm_decode_attention = False
+            self.flashinfer_trtllm_api_decode_kernel = None
+        self.use_xqa = (
+            self.flashinfer_trtllm_api_decode_kernel == FlashInferDecodeKernel.XQA
+        )
+        self.use_trtllm_gen_varlen_decode = self._uses_trtllm_gen_varlen_decode(
+            vllm_config, self.flashinfer_trtllm_api_decode_kernel, self.use_dcp
+        )
+        # Fused draft steps advance seq_lens in place and keep block tables fixed,
+        # so one trtllm-gen decode build serves every step (not DCP-local seq_lens).
+        self.supports_draft_decode_metadata_update = (
+            self.flashinfer_trtllm_api_decode_kernel
+            == FlashInferDecodeKernel.TRTLLM_GEN
+            and not self.use_dcp
+        )
+        self.use_fa2_native_decode = _use_fa2_native_decode()
+        self._init_reorder_batch_threshold(
+            1,
+            supports_spec_as_decode=(
+                self.flashinfer_trtllm_api_decode_kernel is not None
+                or self.use_fa2_native_decode
+            ),
+            # trtllm-gen decode receives no cp_rank/global-seq-len information,
+            # so its end-aligned causal mask is wrong for q_len > 1 over the
+            # DCP-interleaved local KV shard (spec token i misses up to
+            # (dcp_world_size - 1) * (q_len - 1 - i) KV entries, including its
+            # own). Keep the threshold at 1 under DCP so spec queries take the
+            # DCP-aware prefill path, until the kernel is CP-aware (compare
+            # flash_attn_varlen_func's cp_world_size/cp_rank/cp_tot_seqused_k).
+            supports_dcp_with_varlen=False,
+        )
+    
+        # Global hyperparameters shared by all attention layers
+        # TODO: discard this for trtllm-gen backend
+        per_layer_parameters = get_per_layer_parameters(
+            vllm_config, layer_names, FlashInferImpl
+        )
+        self.global_hyperparameters = infer_global_hyperparameters(per_layer_parameters)
+        self.sliding_window_lefts = {
+            p.window_left for p in per_layer_parameters.values() if p.window_left >= 0
+        }
+        self.sm_scale = self.global_hyperparameters.sm_scale
+        self.window_left = self.global_hyperparameters.window_left
+        self.logits_soft_cap = self.global_hyperparameters.logits_soft_cap
+        # The DCP prefill context pass runs on trtllm-gen when available, with
+        # an unquantized KV cache and no sliding window or soft-capping.
+        self.use_trtllm_dcp_prefill = (
+            self.use_dcp
+            and can_use_trtllm_attention(
+                self.num_qo_heads, self.num_kv_heads, is_prefill=True
+            )
+            and self.kv_cache_spec.kv_quant_mode == KVQuantMode.NONE
+            and self.window_left == -1
+            and not self.logits_soft_cap
+        )
+        if self.use_trtllm_dcp_prefill:
+            logger.info_once("Using the trtllm-gen context kernel for DCP prefill.")
+        self.has_sinks = self.global_hyperparameters.has_sinks
+        if self.has_sinks and (self.nvfp4_fa2 or not FlashInferBackend.supports_sink()):
+            raise NotImplementedError(
+                "FlashInfer backend currently does not support attention "
+                "sinks, please use trtllm on blackwell or flash attention on "
+                "earlier GPUs."
+            )
+    
+        layers = vllm_config.compilation_config.static_forward_context
+        self.use_doc_segments = any(
+            getattr(layers.get(name), "doc_range_segments", False)
+            for name in layer_names
+        )
+        native_mm_prefix = _native_mm_prefix(self.vllm_config)
+        if native_mm_prefix and (self.logits_soft_cap or 0) > 0:
+>           raise NotImplementedError(
+                "FlashInfer mm-prefix does not support logits_soft_cap"
+            )
+E           NotImplementedError: FlashInfer mm-prefix does not support logits_soft_cap
+
+vllm/v1/attention/backends/flashinfer.py:1320: NotImplementedError
+=============================== warnings summary ===============================
+../../261225_2142_vllm_nightly_env_999a4e760_py314/venv/lib/python3.14/site-packages/flashinfer/fused_moe/cute_dsl/blackwell_sm12x/_moe_utils/moe_kernel_builder.py:410: 41 warnings
+  site-packages/flashinfer/fused_moe/cute_dsl/blackwell_sm12x/_moe_utils/moe_kernel_builder.py:410: DeprecationWarning: cutlass.utils.smem_allocator.SmemAllocator.capacity_in_bytes is deprecated; use cutlass.memory.SmemAllocator.capacity_in_bytes instead. It will be removed in a future release.
+    capacity = cutlass.utils.SmemAllocator.capacity_in_bytes() - cls.MBAR_RESERVE
+
+../../261225_2142_vllm_nightly_env_999a4e760_py314/venv/lib/python3.14/site-packages/flashinfer/fused_moe/cute_dsl/blackwell_sm12x/_moe_utils/moe_epilogue.py:332: 12 warnings
+  site-packages/flashinfer/fused_moe/cute_dsl/blackwell_sm12x/_moe_utils/moe_epilogue.py:332: DeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+    cutlass.utils.LayoutEnum.COL_MAJOR, out_dtype, tile[0]
+
+../../261225_2142_vllm_nightly_env_999a4e760_py314/venv/lib/python3.14/site-packages/flashinfer/fused_moe/cute_dsl/blackwell_sm12x/_moe_utils/moe_kernel_builder.py:225
+../../261225_2142_vllm_nightly_env_999a4e760_py314/venv/lib/python3.14/site-packages/flashinfer/fused_moe/cute_dsl/blackwell_sm12x/_moe_utils/moe_kernel_builder.py:225
+../../261225_2142_vllm_nightly_env_999a4e760_py314/venv/lib/python3.14/site-packages/flashinfer/fused_moe/cute_dsl/blackwell_sm12x/_moe_utils/moe_kernel_builder.py:225
+../../261225_2142_vllm_nightly_env_999a4e760_py314/venv/lib/python3.14/site-packages/flashinfer/fused_moe/cute_dsl/blackwell_sm12x/_moe_utils/moe_kernel_builder.py:225
+../../261225_2142_vllm_nightly_env_999a4e760_py314/venv/lib/python3.14/site-packages/flashinfer/fused_moe/cute_dsl/blackwell_sm12x/_moe_utils/moe_kernel_builder.py:225
+  site-packages/flashinfer/fused_moe/cute_dsl/blackwell_sm12x/_moe_utils/moe_kernel_builder.py:225: DeprecationWarning: cutlass.utils.smem_allocator.SmemAllocator.capacity_in_bytes is deprecated; use cutlass.memory.SmemAllocator.capacity_in_bytes instead. It will be removed in a future release.
+    assert self.smem_bytes <= cutlass.utils.SmemAllocator.capacity_in_bytes()
+
+../../261225_2142_vllm_nightly_env_999a4e760_py314/venv/lib/python3.14/site-packages/flashinfer/fused_moe/cute_dsl/blackwell_sm12x/_moe_utils/moe_kernel_builder.py:259
+../../261225_2142_vllm_nightly_env_999a4e760_py314/venv/lib/python3.14/site-packages/flashinfer/fused_moe/cute_dsl/blackwell_sm12x/_moe_utils/moe_kernel_builder.py:259
+  site-packages/flashinfer/fused_moe/cute_dsl/blackwell_sm12x/_moe_utils/moe_kernel_builder.py:259: DeprecationWarning: cutlass.utils.smem_allocator.SmemAllocator.capacity_in_bytes is deprecated; use cutlass.memory.SmemAllocator.capacity_in_bytes instead. It will be removed in a future release.
+    > cutlass.utils.SmemAllocator.capacity_in_bytes()
+
+../../261225_2142_vllm_nightly_env_999a4e760_py314/venv/lib/python3.14/site-packages/flashinfer/fused_moe/cute_dsl/blackwell_sm12x/kernel_moe_mxfp8_mxfp4_fc2_finalize.py:68: 10 warnings
+  site-packages/flashinfer/fused_moe/cute_dsl/blackwell_sm12x/kernel_moe_mxfp8_mxfp4_fc2_finalize.py:68: DeprecationWarning: cutlass.utils.smem_allocator.SmemAllocator.capacity_in_bytes is deprecated; use cutlass.memory.SmemAllocator.capacity_in_bytes instead. It will be removed in a future release.
+    cutlass.utils.SmemAllocator.capacity_in_bytes() - Sm12xGemmConfig.MBAR_RESERVE
+
+../../261225_2142_vllm_nightly_env_999a4e760_py314/venv/lib/python3.14/site-packages/flashinfer/fused_moe/cute_dsl/blackwell_sm12x/_moe_utils/moe_epilogue.py:376
+  site-packages/flashinfer/fused_moe/cute_dsl/blackwell_sm12x/_moe_utils/moe_epilogue.py:376: DeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+    cutlass.utils.LayoutEnum.COL_MAJOR, out_dtype, tile[0]
+
+../../261225_2142_vllm_nightly_env_999a4e760_py314/venv/lib/python3.14/site-packages/flashinfer/gemm/kernels/cute_dsl/low_latency_blockscaled_gemm.py:120
+  site-packages/flashinfer/gemm/kernels/cute_dsl/low_latency_blockscaled_gemm.py:120: DeprecationWarning: cutlass.utils.smem_allocator.get_smem_capacity_in_bytes is deprecated; use cutlass.memory.get_smem_capacity_in_bytes instead. It will be removed in a future release.
+    _SMEM_CAPACITY_BYTES = cutlass.utils.get_smem_capacity_in_bytes("sm_100")
+
+../../261225_2142_vllm_nightly_env_999a4e760_py314/venv/lib/python3.14/site-packages/flashinfer/gdn_kernels/blackwell/gated_delta_net_chunked.py:95
+../../261225_2142_vllm_nightly_env_999a4e760_py314/venv/lib/python3.14/site-packages/flashinfer/gdn_kernels/blackwell/gated_delta_net_chunked.py:95
+  site-packages/flashinfer/gdn_kernels/blackwell/gated_delta_net_chunked.py:95: DeprecationWarning: cutlass.utils.TensorMapUpdateMode is deprecated; use cutlass.tensor_utils.TensorMapUpdateMode instead. It will be removed in a future release.
+    from cutlass.utils import TensorMapManager, TensorMapUpdateMode
+
+../../261225_2142_vllm_nightly_env_999a4e760_py314/venv/lib/python3.14/site-packages/flashinfer/gdn_kernels/delta_rule_dsl/collective_store_tma.py:6
+  site-packages/flashinfer/gdn_kernels/delta_rule_dsl/collective_store_tma.py:6: DeprecationWarning: cutlass.utils.tensormap_manager.TensorMapUpdateMode is deprecated; use cutlass.tensor_utils.TensorMapUpdateMode instead. It will be removed in a future release.
+    from cutlass.utils.tensormap_manager import TensorMapManager, TensorMapUpdateMode
+
+../../261225_2142_vllm_nightly_env_999a4e760_py314/venv/lib/python3.14/site-packages/flashinfer/gdn_kernels/delta_rule_dsl/delta_rule_sm120.py:9
+  site-packages/flashinfer/gdn_kernels/delta_rule_dsl/delta_rule_sm120.py:9: DeprecationWarning: cutlass.utils.tensormap_manager.TensorMapUpdateMode is deprecated; use cutlass.tensor_utils.TensorMapUpdateMode instead. It will be removed in a future release.
+    from cutlass.utils.tensormap_manager import TensorMapManager, TensorMapUpdateMode
+
+../../261225_2142_vllm_nightly_env_999a4e760_py314/venv/lib/python3.14/site-packages/flashinfer/gdn_kernels/blackwell/gated_delta_net_cp_prefill.py:55
+../../261225_2142_vllm_nightly_env_999a4e760_py314/venv/lib/python3.14/site-packages/flashinfer/gdn_kernels/blackwell/gated_delta_net_cp_prefill.py:55
+  site-packages/flashinfer/gdn_kernels/blackwell/gated_delta_net_cp_prefill.py:55: DeprecationWarning: cutlass.utils.TensorMapUpdateMode is deprecated; use cutlass.tensor_utils.TensorMapUpdateMode instead. It will be removed in a future release.
+    from cutlass.utils import TensorMapManager, TensorMapUpdateMode
+
+../../261225_2142_vllm_nightly_env_999a4e760_py314/venv/lib/python3.14/site-packages/flashinfer/cute_dsl/availability.py:136
+  site-packages/flashinfer/cute_dsl/availability.py:136: DeprecationWarning: Arch from arch.py is deprecated. Use Arch from enums.py instead.
+    from cutlass.base_dsl.arch import Arch
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/v1/attention/test_flashinfer_softcap.py::test_flashinfer_softcap_prefill_decode_parity[gemma2_cap50]
+FAILED tests/v1/attention/test_flashinfer_softcap.py::test_flashinfer_softcap_prefill_decode_parity[gemma2_swa_cap50]
+FAILED tests/v1/attention/test_flashinfer_softcap.py::test_flashinfer_softcap_prefill_decode_parity[gqa6_cap30]
+FAILED tests/v1/attention/test_flashinfer_softcap.py::test_flashinfer_softcap_prefill_decode_parity[fp8_kv_cap50]
+FAILED tests/v1/attention/test_flashinfer_softcap.py::test_softcap_gates[50.0-90]
+FAILED tests/v1/attention/test_flashinfer_softcap.py::test_softcap_gates[50.0-100]
+FAILED tests/v1/attention/test_flashinfer_softcap.py::test_softcap_gates[50.0-120]
+FAILED tests/v1/attention/test_flashinfer_softcap.py::test_layer_softcap[False]
+FAILED tests/v1/attention/test_flashinfer_softcap.py::test_layer_softcap[True]
+FAILED tests/v1/attention/test_flashinfer_softcap.py::test_softcap_sinks[90]
+FAILED tests/v1/attention/test_flashinfer_softcap.py::test_softcap_sinks[100]
+FAILED tests/v1/attention/test_flashinfer_softcap.py::test_softcap_sinks[120]
+FAILED tests/v1/attention/test_flashinfer_softcap.py::test_incompatible_group[None-None-logits_soft_cap]
+FAILED tests/v1/attention/test_flashinfer_softcap.py::test_incompatible_group[30.0-None-logits_soft_cap]
+FAILED tests/v1/attention/test_flashinfer_softcap.py::test_incompatible_group[50.0-None-sm_scale]
+FAILED tests/v1/attention/test_flashinfer_softcap.py::test_incompatible_group[50.0-64-window_left]
+FAILED tests/v1/attention/test_flashinfer_softcap.py::test_group_prefill[caps0-True-TRTLLMPrefill]
+FAILED tests/v1/attention/test_flashinfer_softcap.py::test_group_prefill[caps1-False-FIPrefill]
+FAILED tests/v1/attention/test_flashinfer_softcap.py::test_group_prefill[caps2-True-FIPrefill]
+FAILED tests/v1/attention/test_flashinfer_softcap.py::test_softcap_nvfp4 - Fa...
+FAILED tests/v1/attention/test_flashinfer_softcap.py::test_softcap_mm_prefix
+FAILED tests/v1/attention/test_flashinfer_softcap.py::test_softcap_composite_mm_prefix[None]
+FAILED tests/v1/attention/test_flashinfer_softcap.py::test_softcap_composite_mm_prefix[AttentionBackendEnum.FLASHINFER]
+23 failed, 7 passed, 79 warnings in 13.22s

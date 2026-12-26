@@ -1,0 +1,20 @@
+err gemma2_cap50 decode 0.000942 (FIDecode) prefill 0.001003 (FIPrefill)
+err gemma2_swa_cap50 decode 0.000975 (FIDecode) prefill 0.001018 (FIPrefill)
+err gqa6_cap30 decode 0.001008 (FIDecode) prefill 0.001014 (FIPrefill)
+err fp8_kv_cap50 decode 0.001010 (FIDecode) prefill 0.001023 (FIPrefill)
+err control decode 0.001796 (FlashInferTrtllmAPIDecode) prefill 0.000971 (FIPrefill)
+time gemma2_cap50 B=1 L=1024 37.5 us FIDecode
+time gemma2_cap50 B=1 L=4096 140.8 us FIDecode
+time gemma2_cap50 B=16 L=1024 530.2 us FIDecode
+time gemma2_cap50 B=16 L=4096 2151.0 us FIDecode
+time gemma2_cap50 B=64 L=1024 2161.5 us FIDecode
+time gemma2_swa_cap50 B=1 L=1024 33.4 us FIDecode
+time gemma2_swa_cap50 B=1 L=4096 33.5 us FIDecode
+time gemma2_swa_cap50 B=16 L=1024 33.4 us FIDecode
+time gemma2_swa_cap50 B=16 L=4096 33.4 us FIDecode
+time gemma2_swa_cap50 B=64 L=1024 146.8 us FIDecode
+time control B=1 L=1024 46.9 us FlashInferTrtllmAPIDecode
+time control B=1 L=4096 46.8 us FlashInferTrtllmAPIDecode
+time control B=16 L=1024 269.8 us FlashInferTrtllmAPIDecode
+time control B=16 L=4096 1066.8 us FlashInferTrtllmAPIDecode
+time control B=64 L=1024 1071.9 us FlashInferTrtllmAPIDecode

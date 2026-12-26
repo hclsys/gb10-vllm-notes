@@ -73,6 +73,7 @@ My merged vLLM PRs from this box: [#65783](https://github.com/vllm-project/vllm/
 - `scripts/overlay.sh`: run a PR commit without building it (python from the commit, `.so` from a local build, rest from a nightly wheel)
 - `scripts/go.sh`: run `run.sh` with a 5 s temperature log and a 90 C kill switch
 - `scripts/prefix_cache_drift.py`: send each prompt twice, compare logprobs with prefix caching on vs off
+- `scripts/flashinfer_softcap_77912/`: FlashInfer soft-cap error and decode time, main vs PR (#77912)
 - `scripts/mhc_sm120_77826/`: TileLang vs native mHC boundary, kernel built alone (#77826)
 - `scripts/humming_0122_77648/`: humming 0.1.21.post1 vs 0.1.22, block scales + WNA16 (#77648)
 - `scripts/ttft_probe.py`: one request, `max_tokens=1`, whole-request time
