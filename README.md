@@ -13,6 +13,8 @@ caps on.
 
 | PR / issue | What | On GB10 |
 |---|---|---|
+| [bnb-plugin#14](https://github.com/vllm-project/vllm-bnb-plugin/pull/14#issuecomment-8125290292) | FP4 MoE experts loaded as NF4 | Tiny Qwen3-MoE vs the same weights in fp16: fp4 0/64 tokens match on main, 64/64 with the PR. nf4 64/64 on both. Script: `scripts/bnb_moe_fp4_e2e/` |
+| [#77091](https://github.com/vllm-project/vllm/pull/77091#issuecomment-8125290596) | Wave-aware tiles for FP8 CUTLASS GEMMs on SM120 | M<=16 1-4% faster in nearly every cell, 4096x12288 -35% at M=8192. M=129 1-4% slower, 6144x4096 at M=8192 about +10%. Bitwise equal on 148 cases. Script: `scripts/sm120_fp8_wave_tiles_77091/` |
 | [#77912](https://github.com/vllm-project/vllm/pull/77912#issuecomment-8098087055) | FlashInfer drops the attention soft-cap (Gemma 2) | Real on SM12x: decode max err 0.23-1.16 on main (XQA), 0.001 with the PR. PR tests 30 passed. Decode not slower, SWA 4x faster. Script: `scripts/flashinfer_softcap_77912/` |
 | [#77826](https://github.com/vllm-project/vllm/pull/77826#issuecomment-8071379112) | DSv4.1 mHC boundary kernel for SM12x, used up to 128 tokens | GB10 crossover is 32 tokens: T=32 native 1.36x cold; past 32 TileLang 1-6% faster cold, up to 1.6x warm at 128 |
 | [#77648](https://github.com/vllm-project/vllm/pull/77648#issuecomment-8071379527) | humming-kernels 0.1.21.post1 -> 0.1.22 | same unit tests. 128x128 block scales + FP8 inputs now run; uint4 M=256 2.7-3.5x, M 1024-4096 4.3-5.3x faster. WNA16 flat |
@@ -74,6 +76,8 @@ My merged vLLM PRs from this box: [#65783](https://github.com/vllm-project/vllm/
 - `scripts/overlay.sh`: run a PR commit without building it (python from the commit, `.so` from a local build, rest from a nightly wheel)
 - `scripts/go.sh`: run `run.sh` with a 5 s temperature log and a 90 C kill switch
 - `scripts/prefix_cache_drift.py`: send each prompt twice, compare logprobs with prefix caching on vs off
+- `scripts/bnb_moe_fp4_e2e/`: tiny fp4 / nf4 MoE through `LLM.generate` vs fp16 weights (bnb-plugin#14)
+- `scripts/sm120_fp8_wave_tiles_77091/`: FP8 CUTLASS tile rules, main vs PR, kernel built alone (#77091)
 - `scripts/flashinfer_softcap_77912/`: FlashInfer soft-cap error and decode time, main vs PR (#77912)
 - `scripts/mhc_sm120_77826/`: TileLang vs native mHC boundary, kernel built alone (#77826)
 - `scripts/humming_0122_77648/`: humming 0.1.21.post1 vs 0.1.22, block scales + WNA16 (#77648)
