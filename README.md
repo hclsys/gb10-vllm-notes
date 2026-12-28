@@ -77,7 +77,7 @@ My merged vLLM PRs from this box: [#65783](https://github.com/vllm-project/vllm/
 - `scripts/go.sh`: run `run.sh` with a 5 s temperature log and a 90 C kill switch
 - `scripts/prefix_cache_drift.py`: send each prompt twice, compare logprobs with prefix caching on vs off
 - `scripts/bnb_moe_fp4_e2e/`: tiny fp4 / nf4 MoE through `LLM.generate` vs fp16 weights (bnb-plugin#14)
-- `scripts/sm120_fp8_wave_tiles_77091/`: FP8 CUTLASS tile rules, main vs PR, kernel built alone (#77091)
+- `scripts/sm120_fp8_wave_tiles_77091/`: FP8 CUTLASS tile rules, main vs PR, kernel built alone; `bench_m129_256.py` = 64x64 vs 64x128 at M 129-256, mostly 1-3% slower, limited by memory (#77091)
 - `scripts/flashinfer_softcap_77912/`: FlashInfer soft-cap error and decode time, main vs PR (#77912)
 - `scripts/mhc_sm120_77826/`: TileLang vs native mHC boundary, kernel built alone (#77826)
 - `scripts/humming_0122_77648/`: humming 0.1.21.post1 vs 0.1.22, block scales + WNA16 (#77648)
