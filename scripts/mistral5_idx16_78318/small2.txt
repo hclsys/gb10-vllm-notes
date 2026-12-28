@@ -1,0 +1,16 @@
+# NVIDIA GB10 48 2.14.0+cu132
+N=4096 M=1 h32=19.0/18.8 us h16=23.9/23.9 us change=+26.4% bitwise
+N=4096 M=8 h32=18.9/18.8 us h16=39.0/39.0 us change=+106.4% bitwise
+N=4096 M=32 h32=19.5/19.4 us h16=39.4/39.3 us change=+102.2% bitwise
+N=4096 M=128 h32=52.3/52.0 us h16=40.2/40.0 us change=-23.1% bitwise
+N=4096 M=512 h32=138.6/138.9 us h16=118.4/118.3 us change=-14.7% bitwise
+N=32768 M=1 h32=42.0/42.2 us h16=44.9/45.0 us change=+7.0% bitwise
+N=32768 M=8 h32=43.4/43.0 us h16=52.3/52.2 us change=+21.0% bitwise
+N=32768 M=32 h32=69.6/69.8 us h16=63.7/62.1 us change=-9.8% bitwise
+N=32768 M=128 h32=360.6/360.6 us h16=157.7/157.9 us change=-56.2% bitwise
+N=32768 M=512 h32=1071.8/1065.6 us h16=830.9/817.4 us change=-22.9% bitwise
+N=131072 M=1 h32=79.7/79.6 us h16=88.0/88.1 us change=+10.5% bitwise
+N=131072 M=8 h32=97.9/97.9 us h16=96.3/96.3 us change=-1.6% bitwise
+N=131072 M=32 h32=247.9/247.1 us h16=193.4/191.8 us change=-22.2% bitwise
+N=131072 M=128 h32=1418.3/1418.3 us h16=559.9/561.2 us change=-60.5% bitwise
+N=131072 M=512 h32=4230.1/4234.3 us h16=3219.2/3220.2 us change=-23.9% bitwise

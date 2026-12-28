@@ -1,0 +1,8 @@
+# NVIDIA GB10 48 2.14.0+cu132 exact120 False family120 True
+N=8192 M=7040 h32=1.95/1.95 ms h16=1.30/1.30 ms change=-33.6% bitwise
+N=16384 M=7040 h32=5.19/5.18 ms h16=3.13/3.13 ms change=-39.6% bitwise
+N=32768 M=4096 h32=7.30/7.29 ms h16=4.15/4.15 ms change=-43.1% bitwise
+N=65536 M=2048 h32=7.72/7.65 ms h16=4.66/4.66 ms change=-39.3% bitwise
+N=131072 M=1024 h32=8.43/8.46 ms h16=4.71/4.71 ms change=-44.3% bitwise
+N=190080 M=704 h32=8.40/8.18 ms h16=4.57/4.57 ms change=-44.9% bitwise
+N=253440 M=528 h32=8.41/8.21 ms h16=6.20/6.07 ms change=-26.1% bitwise
