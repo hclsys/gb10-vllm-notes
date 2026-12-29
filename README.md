@@ -13,6 +13,8 @@ caps on.
 
 | PR / issue | What | On GB10 |
 |---|---|---|
+| [DeepGEMM#96](https://github.com/vllm-project/DeepGEMM/pull/96#issuecomment-8192622780) | Two-sweep indexer scheduler | 16-64 requests at 32K about 1.8x, 24 requests flat, 8 x 32K 5% slower. Logits bitwise equal. Script: `scripts/dg_two_sweeps_96/` |
+| [#68082](https://github.com/vllm-project/vllm/pull/68082#issuecomment-8192623225) | b12x FC2 input scale kept out of the quant config | 51 tests pass with the fix, 3 fail with main's experts file |
 | [#78359](https://github.com/vllm-project/vllm/pull/78359#issuecomment-8157258519) | Batch-invariant FP8 / NVFP4 tiles on SM120 | FP8 M>256: 128x128 is 9-38% faster in 17 of 18 cells the PR's cutoff leaves on 64x64. NVFP4 at M<=16 1.75-1.97x. Bitwise equal. Script: `scripts/bi_tiles_78359/` |
 | [#78318](https://github.com/vllm-project/vllm/pull/78318#issuecomment-8157257861) | Mistral 5 indexer scores 16 heads, not 32 | gate was exact sm_120, now covers GB10. Scoring call 26-45% faster, [indexer step in the engine](https://github.com/vllm-project/vllm/pull/78318#issuecomment-8181549581) 23-24% at 64K-128K prompts (4-layer cut-down). Script: `scripts/mistral5_idx16_78318/` |
 | [bnb-plugin#14](https://github.com/vllm-project/vllm-bnb-plugin/pull/14#issuecomment-8125290292) | FP4 MoE experts loaded as NF4 | Tiny Qwen3-MoE vs the same weights in fp16: fp4 0/64 tokens match on main, 64/64 with the PR. nf4 64/64 on both. Script: `scripts/bnb_moe_fp4_e2e/` |
@@ -78,6 +80,7 @@ My merged vLLM PRs from this box: [#65783](https://github.com/vllm-project/vllm/
 - `scripts/overlay.sh`: run a PR commit without building it (python from the commit, `.so` from a local build, rest from a nightly wheel)
 - `scripts/go.sh`: run `run.sh` with a 5 s temperature log and a 90 C kill switch
 - `scripts/prefix_cache_drift.py`: send each prompt twice, compare logprobs with prefix caching on vs off
+- `scripts/dg_two_sweeps_96/`: DeepGEMM MQA logits, one vs two sweeps (DeepGEMM#96)
 - `scripts/bi_tiles_78359/`: batch-invariant tile timings, FP8 and NVFP4 (#78359)
 - `scripts/mistral5_idx16_78318/`: 16 vs 32 indexer heads through DeepGEMM MQA logits (#78318)
 - `scripts/bnb_moe_fp4_e2e/`: tiny fp4 / nf4 MoE through `LLM.generate` vs fp16 weights (bnb-plugin#14)
