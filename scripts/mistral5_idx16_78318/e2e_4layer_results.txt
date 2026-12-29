@@ -1,0 +1,10 @@
+# GB10, GPU clock locked to 2000 MHz (thermal). main = c7e411ba9c, pr = f4a7a40756, built files from the 999a4e760 nightly.
+# needs hf/params.json from mistralai/NemoChonk-Nano-95B-A7B-Preview. s = whole request, indexer_s = indexer step, synced before and after.
+RESULT main7 65536 heads {32: 84} s [3.772, 3.618, 3.614, 3.604] indexer_s [0.2412, 0.192, 0.1949, 0.1918] first [215029, 167781, 10162, 192377]
+RESULT main7 131072 heads {32: 304} s [7.59, 7.602, 7.603, 7.604] indexer_s [0.843, 0.8402, 0.8449, 0.84] first [240292, 168412, 136316, 151763]
+RESULT pr7 65536 heads {32: 16, 16: 68} s [3.586, 3.416, 3.419, 3.423] indexer_s [0.2013, 0.1493, 0.1481, 0.1483] first [215029, 167781, 10162, 192377]
+RESULT pr7 131072 heads {32: 16, 16: 288} s [7.092, 7.098, 7.104, 7.1] indexer_s [0.6336, 0.6311, 0.6303, 0.6329] first [240292, 168412, 136316, 151763]
+RESULT pr8 65536 heads {32: 16, 16: 68} s [3.852, 3.693, 3.685, 3.692] indexer_s [0.2089, 0.1483, 0.1467, 0.1501] first [215029, 167781, 10162, 192377]
+RESULT pr8 131072 heads {32: 16, 16: 288} s [7.582, 7.589, 7.606, 7.59] indexer_s [0.636, 0.6353, 0.6339, 0.6366] first [240292, 168412, 136316, 151763]
+RESULT main8 65536 heads {32: 84} s [3.707, 3.538, 3.545, 3.546] indexer_s [0.2399, 0.19, 0.1925, 0.1924] first [215029, 167781, 10162, 192377]
+RESULT main8 131072 heads {32: 304} s [7.462, 7.453, 7.462, 7.467] indexer_s [0.8359, 0.8365, 0.8354, 0.8398] first [240292, 168412, 136316, 151763]
