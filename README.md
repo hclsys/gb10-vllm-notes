@@ -13,6 +13,8 @@ caps on.
 
 | PR / issue | What | On GB10 |
 |---|---|---|
+| [#79050](https://github.com/vllm-project/vllm/pull/79050#issuecomment-8227745808) | NVFP4 KV cache decode on SM12x: XQA -> FA2 | n-gram spec decode crashes with the PR (2 of 2), one gate fixes it. No spec: 16K x 8 30.8 -> 25.6 ms per step, 4K x 32 5% slower. Script: `scripts/nvfp4_spec_79050/` |
+| [flashinfer#11558](https://github.com/flashinfer-ai/flashinfer/pull/11558#issuecomment-8227746703) | GDN chunk-parallel prefill: host time per call | 126-127 -> 72-73 us (non-CP ~51 us), 103-109 us when the prompt length is new. 252 tests pass. Script: `scripts/gdn_cp_host_time_fi11558/` |
 | [DeepGEMM#96](https://github.com/vllm-project/DeepGEMM/pull/96#issuecomment-8192622780) | Two-sweep indexer scheduler | 16-64 requests at 32K about 1.8x, 24 requests flat, 8 x 32K 5% slower. Logits bitwise equal. Script: `scripts/dg_two_sweeps_96/` |
 | [#68082](https://github.com/vllm-project/vllm/pull/68082#issuecomment-8192623225) | b12x FC2 input scale kept out of the quant config | 51 tests pass with the fix, 3 fail with main's experts file |
 | [#78359](https://github.com/vllm-project/vllm/pull/78359#issuecomment-8157258519) | Batch-invariant FP8 / NVFP4 tiles on SM120 | FP8 M>256: 128x128 is 9-38% faster in 17 of 18 cells the PR's cutoff leaves on 64x64. NVFP4 at M<=16 1.75-1.97x. Bitwise equal. Script: `scripts/bi_tiles_78359/` |
@@ -80,6 +82,8 @@ My merged vLLM PRs from this box: [#65783](https://github.com/vllm-project/vllm/
 - `scripts/overlay.sh`: run a PR commit without building it (python from the commit, `.so` from a local build, rest from a nightly wheel)
 - `scripts/go.sh`: run `run.sh` with a 5 s temperature log and a 90 C kill switch
 - `scripts/prefix_cache_drift.py`: send each prompt twice, compare logprobs with prefix caching on vs off
+- `scripts/nvfp4_spec_79050/`: NVFP4 KV cache, n-gram spec decode and ms per decode step at short contexts (#79050)
+- `scripts/gdn_cp_host_time_fi11558/`: host time per GDN prefill call behind a busy GPU (flashinfer#11558)
 - `scripts/dg_two_sweeps_96/`: DeepGEMM MQA logits, one vs two sweeps (DeepGEMM#96)
 - `scripts/bi_tiles_78359/`: batch-invariant tile timings, FP8 and NVFP4 (#78359)
 - `scripts/mistral5_idx16_78318/`: 16 vs 32 indexer heads through DeepGEMM MQA logits (#78318)
