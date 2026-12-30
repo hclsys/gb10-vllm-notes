@@ -1,0 +1,114 @@
+main 62fa3d3dea555ba4269024536833221784372f0b pr 6836631c0d6268987aba6f901e44a0d1edbf978e merged_tree 3adc84dfd7db05ee2185d8afa8e4ad671a77f2c1
+prfix = PR + get_cudagraph_support NVFP4 check changed from is_device_capability_family(120) to is_device_capability(120)
+== run_main_0
+non-default args: {'kv_cache_dtype': 'nvfp4', 'max_model_len': 2048, 'gpu_memory_utilization': 0.3, 'kv_cache_memory_bytes': 1073741824, 'max_num_seqs': 4, 'renderer_num_workers': 1, 'attention_config': AttentionConfig(backend=<AttentionBackendEnum.FLASHINFER:
+FlashInfer resolved query dtypes: prefill=torch.bfloat16, decode=torch.bfloat16, decode_backend=xqa, kv_cache_dtype=torch.uint8, arch=sm121
+OUT main 0 e03c5f06 'Repeat this list three times: apple, pear, plum, fig, kiwi, lime, date, melon.\nRepeat this'
+OUT main 0 e62effc3 ' 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45'
+OUT main 0 21c8687b ' Madrid. The capital of Morocco is Rabat. The capital of Egypt is Cairo. The capital of Sa'
+OUT main 0 811fa80c '    return a - b\n\ndef multiply(a, b):\n    return a * b\n\ndef divide(a, b):\n    return a / b'
+TIME main 0 0.604
+== run_pr_0
+non-default args: {'kv_cache_dtype': 'nvfp4', 'max_model_len': 2048, 'gpu_memory_utilization': 0.3, 'kv_cache_memory_bytes': 1073741824, 'max_num_seqs': 4, 'renderer_num_workers': 1, 'attention_config': AttentionConfig(backend=<AttentionBackendEnum.FLASHINFER:
+FlashInfer resolved query dtypes: prefill=torch.bfloat16, decode=torch.bfloat16, decode_backend=flashinfer-native, kv_cache_dtype=torch.uint8, arch=sm121
+OUT pr 0 308b2aa7 'Repeat this list three times: apple, pear, plum, fig, kiwi, lime, date, melon.\nRepeat this'
+OUT pr 0 e62effc3 ' 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45'
+OUT pr 0 eb7ae2b6 ' Madrid. The capital of Morocco is Rabat. The capital of Egypt is Cairo. The capital of In'
+OUT pr 0 04f6bbe4 '    return a - b\n\ndef multiply(a, b):\n    return a * b\n\ndef divide(a, b):\n    return a / b'
+TIME pr 0 0.617
+== run_main_1
+non-default args: {'kv_cache_dtype': 'nvfp4', 'max_model_len': 2048, 'gpu_memory_utilization': 0.3, 'kv_cache_memory_bytes': 1073741824, 'max_num_seqs': 4, 'renderer_num_workers': 1, 'speculative_config': {'method': 'ngram', 'num_speculative_tokens': 3, 'promp
+FlashInfer resolved query dtypes: prefill=torch.bfloat16, decode=torch.bfloat16, decode_backend=xqa, kv_cache_dtype=torch.uint8, arch=sm121
+OUT main 1 e03c5f06 'Repeat this list three times: apple, pear, plum, fig, kiwi, lime, date, melon.\nRepeat this'
+OUT main 1 e62effc3 ' 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45'
+OUT main 1 21c8687b ' Madrid. The capital of Morocco is Rabat. The capital of Egypt is Cairo. The capital of Sa'
+OUT main 1 811fa80c '    return a - b\n\ndef multiply(a, b):\n    return a * b\n\ndef divide(a, b):\n    return a / b'
+TIME main 1 0.615
+MET main vllm:spec_decode_num_drafts 678
+MET main vllm:spec_decode_num_draft_tokens 2034
+MET main vllm:spec_decode_num_accepted_tokens 344
+MET main vllm:spec_decode_num_verified_tokens 2034
+MET main vllm:spec_decode_num_verified_tokens_per_pos 678
+== run_pr_1_first
+non-default args: {'kv_cache_dtype': 'nvfp4', 'max_model_len': 2048, 'gpu_memory_utilization': 0.3, 'kv_cache_memory_bytes': 1073741824, 'max_num_seqs': 4, 'renderer_num_workers': 1, 'speculative_config': {'method': 'ngram', 'num_speculative_tokens': 3, 'promp
+FlashInfer resolved query dtypes: prefill=torch.bfloat16, decode=torch.bfloat16, decode_backend=flashinfer-native, kv_cache_dtype=torch.uint8, arch=sm121
+torch.AcceleratorError: CUDA error: operation not supported on global/shared address space
+torch.AcceleratorError: CUDA error: operation not supported on global/shared address space
+== run_pr_1
+non-default args: {'kv_cache_dtype': 'nvfp4', 'max_model_len': 2048, 'gpu_memory_utilization': 0.3, 'kv_cache_memory_bytes': 1073741824, 'max_num_seqs': 4, 'renderer_num_workers': 1, 'speculative_config': {'method': 'ngram', 'num_speculative_tokens': 3, 'promp
+FlashInfer resolved query dtypes: prefill=torch.bfloat16, decode=torch.bfloat16, decode_backend=flashinfer-native, kv_cache_dtype=torch.uint8, arch=sm121
+torch.AcceleratorError: CUDA error: operation not supported on global/shared address space
+torch.AcceleratorError: CUDA error: operation not supported on global/shared address space
+== run_prfix_1
+non-default args: {'kv_cache_dtype': 'nvfp4', 'max_model_len': 2048, 'gpu_memory_utilization': 0.3, 'kv_cache_memory_bytes': 1073741824, 'max_num_seqs': 4, 'renderer_num_workers': 1, 'speculative_config': {'method': 'ngram', 'num_speculative_tokens': 3, 'promp
+FlashInfer resolved query dtypes: prefill=torch.bfloat16, decode=torch.bfloat16, decode_backend=flashinfer-native, kv_cache_dtype=torch.uint8, arch=sm121
+CUDAGraphMode.FULL_AND_PIECEWISE is not supported with spec-decode for attention backend FlashInferBackend (support: AttentionCGSupport.UNIFORM_SINGLE_TOKEN_DECODE); setting cudagraph_mode=PIECEWISE
+OUT prfix 1 308b2aa7 'Repeat this list three times: apple, pear, plum, fig, kiwi, lime, date, melon.\nRepeat this'
+OUT prfix 1 e62effc3 ' 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45'
+OUT prfix 1 eb7ae2b6 ' Madrid. The capital of Morocco is Rabat. The capital of Egypt is Cairo. The capital of In'
+OUT prfix 1 d7fd8406 '    return a - b\n\ndef multiply(a, b):\n    return a * b\n\ndef divide(a, b):\n    return a / b'
+TIME prfix 1 0.91
+MET prfix vllm:spec_decode_num_drafts 708
+MET prfix vllm:spec_decode_num_draft_tokens 2124
+MET prfix vllm:spec_decode_num_accepted_tokens 313
+MET prfix vllm:spec_decode_num_verified_tokens 2124
+MET prfix vllm:spec_decode_num_verified_tokens_per_pos 708
+== pr_1 trace
+o_pr/vllm/v1/worker/gpu_worker.py", line 1666, in execute_model
+o_pr/vllm/v1/worker/gpu/model_runner.py", line 2221, in execute_model
+o_pr/vllm/v1/worker/gpu/model_states/default.py", line 288, in prepare_attn
+o_pr/vllm/v1/worker/gpu/attn_utils.py", line 624, in build_attn_metadata
+o_pr/vllm/v1/worker/utils.py", line 353, in build_metadata
+o_pr/vllm/v1/attention/backends/flashinfer.py", line 2071, in build
+o_pr/vllm/v1/engine/core.py", line 1866, in run_engine_core
+o_pr/vllm/v1/engine/core.py", line 914, in shutdown
+o_pr/vllm/v1/executor/uniproc_executor.py", line 140, in shutdown
+o_pr/vllm/v1/worker/worker_base.py", line 329, in shutdown
+o_pr/vllm/v1/worker/gpu_worker.py", line 2118, in shutdown
+o_pr/vllm/v1/worker/gpu/model_runner.py", line 2727, in shutdown
+
+== ctx.py, ms per decode step, order main/pr/pr/main
+# main_1
+CTX main 256 1 5.150 min 5.149 max 5.168
+CTX main 256 32 6.975 min 6.889 max 7.839
+CTX main 1024 1 5.257 min 5.248 max 5.281
+CTX main 1024 8 6.284 min 6.257 max 6.298
+CTX main 1024 32 11.015 min 10.984 max 11.025
+CTX main 4096 1 5.778 min 5.770 max 5.783
+CTX main 4096 8 11.211 min 11.200 max 11.232
+CTX main 4096 32 28.649 min 28.638 max 28.691
+CTX main 16384 1 7.991 min 7.979 max 8.043
+CTX main 16384 8 30.784 min 30.721 max 30.825
+# pr_1
+CTX pr 256 1 5.212 min 5.211 max 5.220
+CTX pr 256 32 6.703 min 6.672 max 6.707
+CTX pr 1024 1 5.308 min 5.306 max 5.341
+CTX pr 1024 8 6.055 min 6.001 max 6.065
+CTX pr 1024 32 10.793 min 10.763 max 12.513
+CTX pr 4096 1 5.800 min 5.792 max 5.828
+CTX pr 4096 8 10.019 min 10.006 max 10.050
+CTX pr 4096 32 30.166 min 30.126 max 30.209
+CTX pr 16384 1 7.793 min 7.780 max 7.799
+CTX pr 16384 8 25.633 min 25.477 max 25.802
+# pr_2
+CTX pr 256 1 5.245 min 5.236 max 5.247
+CTX pr 256 32 6.773 min 6.723 max 8.563
+CTX pr 1024 1 5.337 min 5.331 max 5.355
+CTX pr 1024 8 6.058 min 6.051 max 6.068
+CTX pr 1024 32 10.819 min 10.797 max 10.914
+CTX pr 4096 1 5.824 min 5.823 max 5.853
+CTX pr 4096 8 10.003 min 10.000 max 10.004
+CTX pr 4096 32 30.253 min 30.249 max 30.284
+CTX pr 16384 1 7.774 min 7.756 max 7.790
+CTX pr 16384 8 25.592 min 25.410 max 25.606
+# main_2
+CTX main 256 1 5.204 min 5.199 max 5.214
+CTX main 256 32 6.983 min 6.919 max 6.990
+CTX main 1024 1 5.284 min 5.283 max 5.313
+CTX main 1024 8 6.279 min 6.272 max 6.290
+CTX main 1024 32 11.102 min 11.083 max 11.113
+CTX main 4096 1 5.819 min 5.808 max 5.852
+CTX main 4096 8 11.308 min 11.288 max 11.324
+CTX main 4096 32 28.904 min 28.696 max 29.057
+CTX main 16384 1 8.058 min 8.054 max 8.077
+CTX main 16384 8 30.961 min 30.951 max 31.006
