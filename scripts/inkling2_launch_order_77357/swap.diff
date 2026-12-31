@@ -1,0 +1,29 @@
+--- a/moe_sm120.py
++++ b/moe_sm120.py
+@@ -33,7 +33,7 @@
+     BN: tl.constexpr,
+     BK: tl.constexpr,
+ ):
+-    tile = tl.program_id(0)
++    tile = tl.program_id(2)
+     if tile >= tl.load(Tiles + 2 * MAX_CTAS):
+         return
+     expert = tl.load(Tiles + tile).to(tl.int64)
+@@ -44,7 +44,7 @@
+             return
+     rows = row_start + tl.arange(0, BM)
+     valid = rows < tl.minimum(row_end, (tile + 1) * TILE)
+-    cols = tl.program_id(2) * BN + tl.arange(0, BN)
++    cols = tl.program_id(0) * BN + tl.arange(0, BN)
+     acc = tl.zeros((BM, BN), tl.float32)
+     for k in range(tl.cdiv(K, BK)):
+         packed = k * (BK // 2) + tl.arange(0, BK // 2)
+@@ -196,7 +196,7 @@
+         block_m, block_n, num_warps = 128, 128, 8
+     out = torch.empty((plan.rows, n), dtype=torch.bfloat16, device=act.device)
+     _expert_gemm[
+-        (plan.max_ctas, triton.cdiv(plan.tile, block_m), triton.cdiv(n, block_n))
++        (triton.cdiv(n, block_n), triton.cdiv(plan.tile, block_m), plan.max_ctas)
+     ](
+         act,
+         act_scale,

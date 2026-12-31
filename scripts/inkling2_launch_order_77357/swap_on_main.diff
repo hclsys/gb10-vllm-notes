@@ -1,0 +1,12 @@
+35c35
+<     tile = tl.program_id(0)
+---
+>     tile = tl.program_id(2)
+42c42
+<     cols = tl.program_id(2) * BN + tl.arange(0, BN)
+---
+>     cols = tl.program_id(0) * BN + tl.arange(0, BN)
+190c190
+<         (plan.max_ctas, triton.cdiv(plan.tile, block_m), triton.cdiv(n, block_n))
+---
+>         (triton.cdiv(n, block_n), triton.cdiv(plan.tile, block_m), plan.max_ctas)
