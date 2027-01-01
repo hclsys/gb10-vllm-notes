@@ -13,6 +13,8 @@ caps on.
 
 | PR / issue | What | On GB10 |
 |---|---|---|
+| [#77813](https://github.com/vllm-project/vllm/pull/77813#issuecomment-8285861356) | Grouped MXFP8 BMM (DeepSeek V4 `wo_a`): emulation -> b12x | 1.49x to 1.96x over T 1..2048, no slower case. Kernel level only. Script: `scripts/b12x_wo_a_bmm_77813/` |
+| [#78304](https://github.com/vllm-project/vllm/pull/78304#issuecomment-8285862187) | XQA decode without cubins or network | Builds in ~9 s, 0 HTTP tries, max err 0.002. Main turns it off offline. Script: `scripts/xqa_offline_78304/` |
 | [#77357](https://github.com/vllm-project/vllm/pull/77357#issuecomment-8259898844) | Inkling 2 NVFP4 MoE: launch order swap in `_expert_gemm` | Mini layer on main: 1.02x at M 1, 1.64x at 2048, 1.85x at 4096, 1.61x at 8192. Stacks with the PR's tiling. Bit-identical. Script: `scripts/inkling2_launch_order_77357/` |
 | [#78889](https://github.com/vllm-project/vllm/pull/78889#issuecomment-8259899221) | FlashInfer JIT job cap | 8 jobs x ~6 GiB per cicc is ~48 GiB; unset went to 17 at once. Total memory at import misses the weights on unified memory |
 | [#79050](https://github.com/vllm-project/vllm/pull/79050#issuecomment-8227745808) | NVFP4 KV cache decode on SM12x: XQA -> FA2 | n-gram spec decode crashes with the PR (2 of 2), one gate fixes it. No spec: 16K x 8 30.8 -> 25.6 ms per step, 4K x 32 5% slower. Script: `scripts/nvfp4_spec_79050/` |
@@ -84,6 +86,8 @@ My merged vLLM PRs from this box: [#65783](https://github.com/vllm-project/vllm/
 - `scripts/overlay.sh`: run a PR commit without building it (python from the commit, `.so` from a local build, rest from a nightly wheel)
 - `scripts/go.sh`: run `run.sh` with a 5 s temperature log and a 90 C kill switch
 - `scripts/prefix_cache_drift.py`: send each prompt twice, compare logprobs with prefix caching on vs off
+- `scripts/b12x_wo_a_bmm_77813/`: grouped MXFP8 BMM, emulation vs b12x in a CUDA graph
+- `scripts/xqa_offline_78304/`: FlashInfer decode with the prebuilt packages hidden and HTTP blocked
 - `scripts/inkling2_launch_order_77357/`: Inkling 2 Mini MoE layer, NVFP4, main vs PR with and without the launch order swap
 - `scripts/nvfp4_spec_79050/`: NVFP4 KV cache, n-gram spec decode and ms per decode step at short contexts (#79050)
 - `scripts/gdn_cp_host_time_fi11558/`: host time per GDN prefill call behind a busy GPU (flashinfer#11558)
