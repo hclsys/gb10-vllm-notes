@@ -13,6 +13,8 @@ caps on.
 
 | PR / issue | What | On GB10 |
 |---|---|---|
+| [#79716](https://github.com/vllm-project/vllm/pull/79716#issuecomment-8311616970) | Sleep instead of spin while waiting for D2H copies (PyTorch < 2.16) | Engine CPU 104% -> 43-46%, TTFT +0.5 ms, ITL median same. Scripts: `scripts/d2h_wait_79716/` |
+| [#79577](https://github.com/vllm-project/vllm/issues/79577#issuecomment-8311643016) | Linux background memory compaction slows the GPU | One Spark too: 4096 matmul 1.6 -> 2.0-2.5 ms during a pass. With 16 GiB pinned it repeats every 33 s. No served model yet. Scripts: `scripts/pinned_compaction_79460/` |
 | [#77813](https://github.com/vllm-project/vllm/pull/77813#issuecomment-8285861356) | Grouped MXFP8 BMM (DeepSeek V4 `wo_a`): emulation -> b12x | 1.49x to 1.96x over T 1..2048, no slower case. Kernel level only. Script: `scripts/b12x_wo_a_bmm_77813/` |
 | [#78304](https://github.com/vllm-project/vllm/pull/78304#issuecomment-8285862187) | XQA decode without cubins or network | Builds in ~9 s, 0 HTTP tries, max err 0.002. Main turns it off offline. Script: `scripts/xqa_offline_78304/` |
 | [#77357](https://github.com/vllm-project/vllm/pull/77357#issuecomment-8259898844) | Inkling 2 NVFP4 MoE: launch order swap in `_expert_gemm` | Mini layer on main: 1.02x at M 1, 1.64x at 2048, 1.85x at 4096, 1.61x at 8192. Stacks with the PR's tiling. Bit-identical. Script: `scripts/inkling2_launch_order_77357/` |
@@ -86,6 +88,8 @@ My merged vLLM PRs from this box: [#65783](https://github.com/vllm-project/vllm/
 - `scripts/overlay.sh`: run a PR commit without building it (python from the commit, `.so` from a local build, rest from a nightly wheel)
 - `scripts/go.sh`: run `run.sh` with a 5 s temperature log and a 90 C kill switch
 - `scripts/prefix_cache_drift.py`: send each prompt twice, compare logprobs with prefix caching on vs off
+- `scripts/d2h_wait_79716/`: CPU time and latency of the D2H wait, helper alone (`measure.py`) and served (`serve1.py`)
+- `scripts/pinned_compaction_79460/`: fragmentation score (`frag.py`) and matmul time during the kernel's own compaction passes (`passes2.py`)
 - `scripts/b12x_wo_a_bmm_77813/`: grouped MXFP8 BMM, emulation vs b12x in a CUDA graph
 - `scripts/xqa_offline_78304/`: FlashInfer decode with the prebuilt packages hidden and HTTP blocked
 - `scripts/inkling2_launch_order_77357/`: Inkling 2 Mini MoE layer, NVFP4, main vs PR with and without the launch order swap
